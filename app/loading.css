@@ -25,8 +25,8 @@
   padding: 24px;
   background-color: var(--bg);
   background-image:
-    repeating-linear-gradient(0deg, rgba(19, 37, 74, .016) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgba(19, 37, 74, .011) 0 1px, transparent 1px 4px);
+    repeating-linear-gradient(0deg, rgba(20, 18, 15, .016) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(20, 18, 15, .011) 0 1px, transparent 1px 4px);
   background-repeat: repeat;
 }
 

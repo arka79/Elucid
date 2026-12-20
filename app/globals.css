@@ -1,6 +1,6 @@
 /* ============================================================
    Elucid — forensic editorial design system
-   Warm parchment, deep navy ink, highlighter amber.
+   Warm parchment, warm-black ink, highlighter amber.
    Fraunces (display) + Inter (UI), supplied by next/font via
    --font-fraunces / --font-inter. No hue gradients, no glow.
    ============================================================ */
@@ -14,11 +14,11 @@
   --surface-warm: #FFFDF8;
 
   /* Ink */
-  --ink: #13254A;
-  --ink-2: #2C3E63;
-  --text: #33415C;
-  --muted: #6F7689;
-  --faint: #8A8F9E;
+  --ink: #141414;
+  --ink-2: #2E2A25;
+  --text: #38332D;
+  --muted: #6E675D;
+  --faint: #8B8377;
 
   /* Lines */
   --line: #E6DFD2;
@@ -32,11 +32,11 @@
   --ok-soft: #E6EFE3;
   --danger: #A23B2A;
 
-  /* Tinted helpers */
-  --navy-04: rgba(19, 37, 74, .04);
-  --navy-07: rgba(19, 37, 74, .07);
-  --navy-12: rgba(19, 37, 74, .12);
-  --navy-wash: #EEF1F8;
+  /* Tinted helpers — legacy "navy-*" names kept for callers; values are neutral warm-black ink */
+  --navy-04: rgba(20, 18, 15, .04);
+  --navy-07: rgba(20, 18, 15, .07);
+  --navy-12: rgba(20, 18, 15, .12);
+  --navy-wash: #F2EEE6;
   --track: #EDE7DA;
 
   /* Radii */
@@ -46,11 +46,11 @@
   --r-xl: 22px;
   --r-pill: 999px;
 
-  /* Elevation — soft neutral navy shadows */
-  --shadow-xs: 0 1px 2px rgba(19, 37, 74, .05);
-  --shadow-sm: 0 1px 2px rgba(19, 37, 74, .04), 0 4px 12px rgba(19, 37, 74, .05);
-  --shadow-md: 0 2px 4px rgba(19, 37, 74, .05), 0 10px 24px rgba(19, 37, 74, .08);
-  --shadow-lg: 0 4px 8px rgba(19, 37, 74, .06), 0 18px 40px rgba(19, 37, 74, .14);
+  /* Elevation — soft neutral warm-black shadows */
+  --shadow-xs: 0 1px 2px rgba(20, 18, 15, .05);
+  --shadow-sm: 0 1px 2px rgba(20, 18, 15, .04), 0 4px 12px rgba(20, 18, 15, .05);
+  --shadow-md: 0 2px 4px rgba(20, 18, 15, .05), 0 10px 24px rgba(20, 18, 15, .08);
+  --shadow-lg: 0 4px 8px rgba(20, 18, 15, .06), 0 18px 40px rgba(20, 18, 15, .14);
 
   /* Motion */
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -63,7 +63,7 @@
   --font-sans: var(--font-inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
 
   /* Focus */
-  --focus-ring: 0 0 0 3px rgba(19, 37, 74, .12);
+  --focus-ring: 0 0 0 3px rgba(20, 18, 15, .14);
 
   /* Legacy aliases — keep older markup working */
   --bg-2: var(--bg);
@@ -71,14 +71,14 @@
   --border: var(--line);
   --border-strong: var(--line-strong);
   --border-header: var(--line);
-  --ink-hover: #1E3564;
+  --ink-hover: #2A2A2A;
   --muted-2: var(--faint);
   --amber-bg: var(--amber-soft);
   --amber-text: var(--amber-ink);
   --amber-pill-bg: #FBE3CE;
   --amber-pill-text: #8A4B12;
-  --blue-pill-bg: #E2E9F5;
-  --blue-pill-text: #2F4E7C;
+  --blue-pill-bg: #ECE7DD;
+  --blue-pill-text: #3B362F;
   --green-pill-bg: var(--ok-soft);
   --green-pill-text: var(--ok);
   --chip-on-bg: var(--navy-wash);
@@ -107,8 +107,8 @@ body {
   background-color: var(--bg);
   background-image:
     radial-gradient(1100px 460px at 50% -160px, rgba(245, 200, 119, .16), rgba(245, 200, 119, 0) 70%),
-    repeating-linear-gradient(0deg, rgba(19, 37, 74, .016) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(19, 37, 74, .011) 0 1px, transparent 1px 3px);
+    repeating-linear-gradient(0deg, rgba(20, 18, 15, .016) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(20, 18, 15, .011) 0 1px, transparent 1px 3px);
   background-repeat: no-repeat, repeat, repeat;
   color: var(--text);
   font-family: var(--font-sans);
@@ -406,8 +406,8 @@ img.brand { height: 34px; width: auto; display: block; }
   box-shadow: var(--shadow-xs);
 }
 .btn-primary:hover {
-  background: #1E3564;
-  border-color: #1E3564;
+  background: #262626;
+  border-color: #262626;
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
 }
@@ -423,7 +423,7 @@ img.brand { height: 34px; width: auto; display: block; }
 .btn-secondary {
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid rgba(19, 37, 74, .32);
+  border: 1px solid rgba(20, 18, 15, .32);
 }
 .btn-secondary:hover {
   border-color: var(--ink);
@@ -525,7 +525,7 @@ img.brand { height: 34px; width: auto; display: block; }
 .wt-card.selected {
   border: 1.5px solid var(--ink);
   background: var(--navy-wash);
-  box-shadow: 0 0 0 3px rgba(19, 37, 74, .08), var(--shadow-sm);
+  box-shadow: 0 0 0 3px rgba(20, 18, 15, .08), var(--shadow-sm);
 }
 
 .wt-icon {
@@ -1058,7 +1058,7 @@ mark.hl.active {
 .finding-card.selected {
   border: 1.5px solid var(--ink);
   background: #F4F6FB;
-  box-shadow: 0 0 0 3px rgba(19, 37, 74, .07), var(--shadow-sm);
+  box-shadow: 0 0 0 3px rgba(20, 18, 15, .07), var(--shadow-sm);
 }
 .finding-card.missing {
   background: var(--surface-warm);
@@ -1122,7 +1122,7 @@ mark.hl.active {
 }
 .pill svg { width: 12px; height: 12px; }
 .pill.high { background: #FBE3CE; color: #8A4B12; border-color: transparent; }
-.pill.medium { background: #E2E9F5; color: #2F4E7C; border-color: transparent; }
+.pill.medium { background: #ECE7DD; color: #3B362F; border-color: transparent; }
 .pill.low { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 .pill.neutral, .pill.tbc { background: var(--bg-deep); color: var(--muted); border-color: var(--line); }
 
@@ -1412,11 +1412,11 @@ textarea.q-input { min-height: 60px; resize: vertical; }
   flex: none;
   display: inline-block;
   border-radius: 50%;
-  border: 2.5px solid rgba(19, 37, 74, .22);
+  border: 2.5px solid rgba(20, 18, 15, .22);
   border-top-color: var(--ink);
   animation: spin .8s linear infinite;
 }
-.spinner.dark { border-color: rgba(19, 37, 74, .22); border-top-color: var(--ink); }
+.spinner.dark { border-color: rgba(20, 18, 15, .22); border-top-color: var(--ink); }
 .spinner.light { border-color: rgba(255, 255, 255, .3); border-top-color: #fff; }
 
 .skeleton-line {
@@ -1480,7 +1480,7 @@ textarea.q-input { min-height: 60px; resize: vertical; }
   background: #F1ECE2;
   border: 1px solid var(--line-strong);
   border-bottom-width: 2px;
-  color: #5F6675;
+  color: #5F5A52;
   font-family: var(--font-sans);
   font-size: 11.5px;
   font-weight: 600;

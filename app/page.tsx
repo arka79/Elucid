@@ -36,7 +36,7 @@ export default async function Page({
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <DataRain count={1500} flowSpeed={0.8} />
+      <DataRain count={2200} flowSpeed={1.15} />
       <div className="app-layer">{children}</div>
     </>
   );

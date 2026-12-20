@@ -232,7 +232,7 @@
 }
 .cover-swipe.is-on::before { transform: scaleX(1); }
 
-/* Confirmed phrase: navy wash + an ink rule that draws left to right. */
+/* Confirmed phrase: black ink wash + an ink rule that draws left to right. */
 .cover-confirm {
   position: relative;
   display: inline-block;
@@ -326,7 +326,7 @@
 .cover-finding.is-on { opacity: 1; transform: translateY(0); }
 .cover-finding + .cover-finding { border-top: 1px solid var(--navy-07); }
 
-/* Dots mirror .legend-dot semantics: navy confirmed, beige unclear, dashed ring missing. */
+/* Dots mirror .legend-dot semantics: black ink confirmed, beige unclear, dashed ring missing. */
 .cover-finding-dot {
   flex: none;
   width: 10px;
