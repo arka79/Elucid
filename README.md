@@ -41,6 +41,22 @@ nothing is sent to a client until the freelancer confirms it.
 - **Worked example** — the cover annotates a real sample message with Unclear / Confirmed / Missing chips so the idea lands in seconds.
 - **Local-first demo** — deterministic engine, no accounts, no database, no network calls at runtime.
 
+## Screenshots
+
+![Elucid cover screen with an annotated worked example](docs/screenshots/01-cover.png)
+
+| Choose work type | Findings workspace |
+| --- | --- |
+| ![Work type selection](docs/screenshots/02-work-type.png) | ![Findings with exact quotes and statuses](docs/screenshots/04-findings.png) |
+
+| Questions | Scope check |
+| --- | --- |
+| ![Ranked client questions](docs/screenshots/05-questions.png) | ![New requests flagged outside confirmed scope](docs/screenshots/07-scope-check.png) |
+
+| Draft brief | Client confirmation |
+| --- | --- |
+| ![Editable draft brief](docs/screenshots/06-brief.png) | ![No-login client confirmation form](docs/screenshots/08-client-confirm.png) |
+
 ## How it works
 
 ```mermaid
@@ -203,6 +219,7 @@ lib/
   rulebooks.ts             Work-type decision packs and vague-term definitions
   engine.ts                Deterministic demo engine: analyse() and scopeCheck()
 public/                    Logo, favicon, custom cursor assets
+docs/screenshots/          README screenshots of the running app
 ```
 
 ## Product principles

@@ -1,3 +1,14 @@
+# dependencies & build output
 node_modules/
 .next/
 *.tsbuildinfo
+
+# local design source files / mockups (not part of the app)
+/*.png
+
+# local agent tooling
+.opencode/
+.agents/
+opencode.json
+skills-lock.json
+/assets/
