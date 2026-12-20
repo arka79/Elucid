@@ -5,6 +5,7 @@ import type { AnalyseResult, ScopeResult, WorkType, Finding } from "@/lib/types"
 import { RULEBOOKS } from "@/lib/rulebooks";
 import { analyse, scopeCheck, EXAMPLES } from "@/lib/engine";
 import { TopBar } from "@/components/Stepper";
+import { CoverScreen } from "@/components/views/CoverScreen";
 import { StepWorkType } from "@/components/views/StepWorkType";
 import { StepMessage } from "@/components/views/StepMessage";
 import { Workspace, type WorkspaceTab } from "@/components/views/Workspace";
@@ -58,7 +59,7 @@ interface Session {
 }
 
 export default function ElucidApp() {
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const [workType, setWorkType] = useState<WorkType>("video");
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<AnalyseResult | null>(null);
@@ -235,8 +236,9 @@ export default function ElucidApp() {
 
   return (
     <>
-      <TopBar step={step} onNavigate={handleNavigate} />
+      <TopBar step={step} onNavigate={handleNavigate} onHome={() => setStep(0)} />
       <main className="wrap">
+        {step === 0 && <CoverScreen onStart={() => setStep(1)} />}
         {step === 1 && (
           <StepWorkType
             workType={workType}

@@ -43,21 +43,32 @@ export function Stepper({
 export function TopBar({
   step,
   onNavigate,
+  onHome,
   client,
 }: {
   step?: number;
   onNavigate?: (n: number) => void;
+  onHome?: () => void;
   client?: boolean;
 }) {
   return (
     <header className="topbar">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" className="brand" alt="Elucid" width={121} height={34} />
+      {onHome ? (
+        <button type="button" className="brand brand-btn" onClick={onHome} aria-label="Elucid — back to start">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" width={121} height={34} />
+        </button>
+      ) : (
+        <a className="brand" href="/" aria-label="Elucid — home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" width={121} height={34} />
+        </a>
+      )}
       {client ? (
         <span className="topbar-note">Shared by your freelancer</span>
-      ) : (
-        <Stepper step={step ?? 1} onNavigate={onNavigate} />
-      )}
+      ) : step != null && step >= 1 ? (
+        <Stepper step={step} onNavigate={onNavigate} />
+      ) : null}
     </header>
   );
 }
