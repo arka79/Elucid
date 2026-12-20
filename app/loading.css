@@ -21,10 +21,13 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background-color: var(--bg);
+  background-color: #FFFCE9;
   background-image:
-    radial-gradient(circle at 14% 20%, var(--sage) 0 20vmax, transparent 20vmax),
-    radial-gradient(circle at 86% 82%, var(--lavender) 0 16vmax, transparent 16vmax);
+    radial-gradient(circle at 12% 16%, #E3E8C8 0 18vmax, transparent 18vmax),
+    radial-gradient(circle at 89% 14%, #E7CCFF 0 14vmax, transparent 14vmax),
+    radial-gradient(circle at 80% 86%, #FFF0BF 0 19vmax, transparent 19vmax),
+    radial-gradient(circle at 18% 88%, #FFE1D2 0 14vmax, transparent 14vmax),
+    radial-gradient(circle at 50% 50%, #D5F2E4 0 15vmax, transparent 15vmax);
   background-repeat: no-repeat;
 }
 
@@ -85,7 +88,7 @@
   height: 14px;
   margin-top: 18px;
   border-radius: 4px 999px 999px 4px;
-  background: var(--lavender);
+  background: linear-gradient(90deg, #E7CCFF 0%, #F2E4FF 45%, #FFF6C2 78%, #FFE066 100%);
   overflow: hidden;
   transform: scaleX(0);
   transform-origin: 0 50%;
@@ -140,11 +143,25 @@
   padding: 5px 12px 5px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
+  background: #FFFEF5;
+  color: #2E2E26;
   white-space: nowrap;
   opacity: 0;
   animation: intro-fade 400ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+/* Pastel pill tints per status; nth-child matches the 1/3/5 status slots. */
+.intro-legend > :nth-child(1) {
+  background: #D5F2E4;
+  border-color: rgba(11, 90, 76, .22);
+}
+.intro-legend > :nth-child(3) {
+  background: #FFF0BF;
+  border-color: rgba(180, 120, 0, .24);
+}
+.intro-legend > :nth-child(5) {
+  background: #FFE1D2;
+  border-color: rgba(143, 46, 24, .22);
 }
 
 /* The pill badges replace the centered-dot separators. */
@@ -164,9 +181,9 @@
   opacity: 0;
   animation: intro-dot-in 360ms cubic-bezier(.16, 1, .3, 1) both;
 }
-.intro-dot-confirmed { background: var(--green); }
-.intro-dot-unclear { background: var(--orange); }
-.intro-dot-missing { background: transparent; border: 1.5px dashed var(--coral-ink); }
+.intro-dot-confirmed { background: #0B5A4C; }
+.intro-dot-unclear { background: #FFB11F; }
+.intro-dot-missing { background: transparent; border: 1.5px dashed #FF6842; }
 
 /* Children of .intro-legend: 1 status, 2 sep, 3 status, 4 sep, 5 status. */
 .intro-legend > :nth-child(1) { animation-delay: 820ms; }
@@ -188,7 +205,7 @@
   font-size: clamp(40px, 6vw, 56px);
   font-weight: 500;
   line-height: 1;
-  color: var(--green);
+  color: #FF6842;
   font-variant-numeric: tabular-nums;
   opacity: 0;
   animation: intro-rise 520ms cubic-bezier(.16, 1, .3, 1) 720ms both;
@@ -201,8 +218,8 @@
   animation: intro-pill-in 380ms cubic-bezier(.16, 1, .3, 1) 840ms both;
   padding: .18em .34em .22em;
   border-radius: 999px;
-  background: var(--lavender);
-  color: var(--ink);
+  background: #E7CCFF;
+  color: #171713;
   font-family: var(--font-sans);
   font-size: .36em;
   font-weight: 500;
