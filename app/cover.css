@@ -248,7 +248,7 @@
   max-width: 860px;
   width: calc(100% - 8px); /* room for the card's hard offset shadow */
   min-width: 0;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 0; /* html scroll-padding-top clears the sticky topbar */
 }
 
 .cover-card {
@@ -666,6 +666,21 @@
   box-shadow: 2px 2px 0 var(--w-ink);
 }
 
+/* ---------- Scroll-driven reveal (progressive enhancement) ---------- */
+/* Only inside @supports: unsupported browsers show content statically. */
+@supports (animation-timeline: view()) {
+  @keyframes scroll-reveal {
+    from { opacity: 0; transform: translateY(24px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .cover-demo,
+  .cover-steps {
+    animation: scroll-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .cover { row-gap: 36px; padding-top: 24px; }
@@ -742,4 +757,11 @@
   .cover-meter-fill { width: 8.3333%; transition: none; }
   .cover-meter-tick { opacity: 1; transform: none; transition: none; }
   .cover-demo { scroll-behavior: auto; }
+  .cover-demo,
+  .cover-steps {
+    animation: none;
+    animation-timeline: auto;
+    opacity: 1;
+    transform: none;
+  }
 }

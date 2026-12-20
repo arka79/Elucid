@@ -11,6 +11,10 @@ import { StepMessage } from "@/components/views/StepMessage";
 import { Workspace, type WorkspaceTab } from "@/components/views/Workspace";
 import { LoadingScreen } from "@/components/views/LoadingScreen";
 
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
 function lsGet<T>(k: string): T | null {
   try {
     const v = localStorage.getItem(k);
@@ -113,6 +117,23 @@ export default function ElucidApp() {
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedId]);
 
+  const prevStep = useRef<number | null>(null);
+
+  // Bring each new step's screen to the top after it paints (skip mount/restore and boot).
+  useEffect(() => {
+    if (prevStep.current === null) {
+      prevStep.current = step;
+      return;
+    }
+    if (prevStep.current === step) return;
+    prevStep.current = step;
+    if (booting) return;
+    const raf = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [step, booting]);
+
   // Restore session once on mount (client-only).
   useEffect(() => {
     const saved = lsGet<Session>("elucid.session") ?? {};
@@ -193,7 +214,7 @@ export default function ElucidApp() {
     setSelectedId((prev) => (prev === id ? null : id));
     requestAnimationFrame(() => {
       const m = document.querySelector(`mark.hl[data-fid="${id}"]`);
-      m?.scrollIntoView({ behavior: "smooth", block: "center" });
+      m?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
     });
   };
 
@@ -202,8 +223,9 @@ export default function ElucidApp() {
     requestAnimationFrame(() => {
       const el = document.getElementById(`q-${findingId}`) as HTMLInputElement | null;
       if (el) {
-        el.focus();
+        el.focus({ preventScroll: true });
         el.select();
+        el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
       }
     });
   };

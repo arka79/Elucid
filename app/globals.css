@@ -113,7 +113,22 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
 }
+
+/* Subtle paper-toned scrollbar (WebKit/Blink). */
+html::-webkit-scrollbar { width: 11px; height: 11px; }
+html::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  border-radius: var(--r-pill);
+  background-clip: padding-box;
+}
+html::-webkit-scrollbar-thumb:hover { background: var(--ink); background-clip: padding-box; }
+html::-webkit-scrollbar-corner { background: transparent; }
 
 body {
   margin: 0;
@@ -897,7 +912,7 @@ mark.hl.active,
   background: var(--ink);
   color: var(--bg);
   box-shadow: none;
-  scroll-margin-top: 100px;
+  scroll-margin-top: 0; /* html scroll-padding-top clears the sticky topbar */
   scroll-margin-bottom: 48px;
   animation: hl-pulse 1.05s var(--ease) 1;
   -webkit-box-decoration-break: clone;
@@ -1619,6 +1634,18 @@ textarea.q-input { min-height: 60px; resize: vertical; }
 }
 
 /* ---------- 19. Motion ---------- */
+/* Cross-document route transitions: ink settling, ~300ms ease-out. */
+@view-transition { navigation: auto; }
+@keyframes vt-old-out {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes vt-new-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+::view-transition-group(root) { animation-duration: 300ms; }
+::view-transition-old(root) { animation: vt-old-out 280ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-new-in 300ms var(--ease-out) both; }
+
 @keyframes enter {
   from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
@@ -1861,7 +1888,9 @@ textarea.q-input { min-height: 60px; resize: vertical; }
   .tab.active .tab-count,
   mark.hl,
   mark.hl.active,
-  .hl-pulse {
+  .hl-pulse,
+  .cover-demo,
+  .cover-steps {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -1872,6 +1901,9 @@ textarea.q-input { min-height: 60px; resize: vertical; }
     opacity: 0 !important;
     transform: translateX(-120%) !important;
   }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
 
   a { color: #000; text-decoration: none; }
 }
@@ -1906,6 +1938,7 @@ textarea.q-input { min-height: 60px; resize: vertical; }
   .topbar-note { display: none; }
   .step-item { padding: 4px 8px 4px 5px; gap: 5px; }
   .step-label { font-size: 12px; }
+  html { scroll-padding-top: 84px; }
   .wrap { padding: 32px 20px 64px; }
   .wt-card { padding: 18px 16px; }
   .brief-card { padding: 18px; }
@@ -1982,6 +2015,9 @@ textarea.q-input { min-height: 60px; resize: vertical; }
 /* ---------- 23. Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
