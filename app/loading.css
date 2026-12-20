@@ -16,10 +16,10 @@
   cursor: default;
 }
 
-/* Parchment + grain: shared by the intact overlay and each glass shard so a
-   shard at t=0 is pixel-identical to the loader. */
+/* Parchment + grain: shared by the intact overlay and each shard's inner
+   viewport so a shard at t=0 is pixel-identical to the loader. */
 .intro,
-.intro-shard {
+.intro-shard-inner {
   display: grid;
   place-items: center;
   padding: 24px;
@@ -38,31 +38,61 @@
   pointer-events: none;
 }
 
+/* Hide only the intact column while broken; the copies inside shards remain. */
+.intro-break > .intro-col {
+  display: none;
+}
+
+/* Impact flash: inert until the break starts. */
 .intro-flash {
   position: absolute;
   inset: 0;
   background: #fff;
   opacity: 0;
   pointer-events: none;
-  animation: intro-flash 220ms var(--ease) both;
+}
+.intro-break .intro-flash {
+  animation: intro-flash 200ms var(--ease) both;
+  will-change: opacity;
 }
 
+/* Shard layers are pre-mounted for the whole count, hidden until the break. */
 .intro-shards {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.intro-break .intro-shards {
+  visibility: visible;
 }
 
+/* Each shard is an absolutely positioned polygon bounding box (offset and size
+   come from inline style). No filter, no animation until the break starts. */
 .intro-shard {
   position: absolute;
-  inset: 0;
+  overflow: hidden;
   clip-path: var(--clip);
   -webkit-clip-path: var(--clip);
+  transform-origin: 50% 50%;
+  opacity: 0;
+}
+.intro-break .intro-shard {
+  opacity: 1;
+  animation: intro-shard var(--dur, 780ms) cubic-bezier(.16, .8, .26, 1) var(--delay, 0ms) both;
   will-change: transform, opacity;
-  animation: intro-shard var(--dur, 760ms) cubic-bezier(.22, .68, .3, 1) var(--delay, 0ms) both;
-  transform-origin: 50% 48%;
-  backface-visibility: hidden;
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .8)) drop-shadow(0 10px 22px rgba(19, 37, 74, .16));
+}
+
+/* Full-viewport parchment layer shifted by inline left/top (-Xvw / -Yvh) so the
+   shard's copy of the loader lands at the exact viewport coordinates. */
+.intro-shard-inner {
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
+  box-sizing: border-box;
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
 /* Shard copies of the loader column mount fresh, so freeze their entrance
@@ -224,27 +254,28 @@
 
 @keyframes intro-flash {
   0% { opacity: 0; }
-  18% { opacity: .5; }
+  16% { opacity: .42; }
   100% { opacity: 0; }
 }
 
+/* Compositor-only (transform + opacity). No scale, so layers never re-raster. */
 @keyframes intro-shard {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
-  55% { opacity: 1; }
-  100% { transform: translate3d(var(--dx, 0), var(--dy, 20vmax), 0) rotate(var(--rot, 0deg)) scale(.96); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  62% { opacity: 1; }
+  100% { transform: translate3d(var(--dx, 0px), var(--dy, 20vmax), 0) rotate(var(--rot, 0deg)); opacity: 0; }
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
   .intro,
-  .intro-shard { padding: 20px; }
+  .intro-shard-inner { padding: 20px; }
   .intro-tagline { margin-top: 20px; font-size: 23px; }
   .intro-percent { margin-top: 24px; }
 }
 
 @media (max-width: 380px) {
   .intro,
-  .intro-shard { padding: 16px; }
+  .intro-shard-inner { padding: 16px; }
   .intro-logo { width: 152px; }
   .intro-bar { height: 10px; margin-top: 12px; }
   .intro-tagline { font-size: 21px; }
@@ -266,6 +297,6 @@
   }
   .intro-bar { transform: scaleX(1); }
   /* JS skips intro-break under reduced motion; neutralize the break pieces anyway. */
-  .intro-shard,
-  .intro-flash { animation: none; }
+  .intro-break .intro-shard,
+  .intro-break .intro-flash { animation: none; }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 /* Keep these in step with the animation durations in app/loading.css. */
 const COUNT_MS = 1700;
@@ -29,6 +29,12 @@ type Shard = {
   rot: string;
   delay: string;
   dur: string;
+  left: string;
+  top: string;
+  width: string;
+  height: string;
+  offX: string;
+  offY: string;
 };
 
 /* Seeded PRNG (mulberry32) so the break is identical every time. */
@@ -107,21 +113,38 @@ function buildShards(): Shard[] {
     const dx = dirX * spread + jitter;
     const dy = dirY * spread + 12 + 20 * rand();
     const rot = (rand() * 2 - 1) * (22 + 38 * rand());
-    const delay = (dist / maxDist) * 70 + rand() * 20;
-    const dur = Math.min(640 + rand() * 180, MAX_SHARD_TOTAL_MS - delay);
+    const delay = (dist / maxDist) * 60 + rand() * 15;
+    const dur = Math.min(700 + rand() * 160, MAX_SHARD_TOTAL_MS - delay);
+    const delayMs = Math.round(delay);
+    const durMs = Math.min(Math.round(dur), MAX_SHARD_TOTAL_MS - delayMs);
+
+    const x0 = Math.min(...poly.map(([x]) => x));
+    const y0 = Math.min(...poly.map(([, y]) => y));
+    const x1 = Math.max(...poly.map(([x]) => x));
+    const y1 = Math.max(...poly.map(([, y]) => y));
+    const w = x1 - x0;
+    const h = y1 - y0;
 
     return {
-      clip: `polygon(${poly.map(([x, y]) => `${fmt(x)}% ${fmt(y)}`).join(", ")})`,
+      clip: `polygon(${poly
+        .map(([x, y]) => `${fmt(((x - x0) / w) * 100)}% ${fmt(((y - y0) / h) * 100)}%`)
+        .join(", ")})`,
       dx: `${fmt(dx)}vmax`,
       dy: `${fmt(dy)}vmax`,
       rot: `${fmt(rot)}deg`,
-      delay: `${Math.round(delay)}ms`,
-      dur: `${Math.round(dur)}ms`,
+      delay: `${delayMs}ms`,
+      dur: `${durMs}ms`,
+      left: `${fmt(x0)}%`,
+      top: `${fmt(y0)}%`,
+      width: `${fmt(w)}%`,
+      height: `${fmt(h)}%`,
+      offX: `${fmt(x0)}vw`,
+      offY: `${fmt(y0)}vh`,
     };
   });
 }
 
-/* Built lazily on the client: the shard markup only exists after leaving is set. */
+/* Built once from pure geometry: the hidden shard markup is part of the initial render. */
 let shardCache: Shard[] | null = null;
 const getShards = () => (shardCache ??= buildShards());
 
@@ -185,6 +208,34 @@ export function LoadingScreen({ onReveal, onDone }: { onReveal: () => void; onDo
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const onRevealRef = useRef(onReveal);
   const onDoneRef = useRef(onDone);
+  const shardEls = useMemo(
+    () =>
+      getShards().map((s, i) => (
+        <div
+          key={i}
+          className="intro-shard"
+          style={
+            {
+              "--clip": s.clip,
+              "--dx": s.dx,
+              "--dy": s.dy,
+              "--rot": s.rot,
+              "--delay": s.delay,
+              "--dur": s.dur,
+              left: s.left,
+              top: s.top,
+              width: s.width,
+              height: s.height,
+            } as CSSProperties
+          }
+        >
+          <div className="intro-shard-inner" style={{ left: `-${s.offX}`, top: `-${s.offY}` }}>
+            <LoaderContent pct={100} />
+          </div>
+        </div>
+      )),
+    [],
+  );
 
   useEffect(() => {
     onRevealRef.current = onReveal;
@@ -270,33 +321,12 @@ export function LoadingScreen({ onReveal, onDone }: { onReveal: () => void; onDo
 
   return (
     <div className={"intro" + (leaving ? " intro-break" : "")} onClick={startBreak}>
-      {leaving ? (
-        <>
-          <div className="intro-flash" aria-hidden="true" />
-          <div className="intro-shards" aria-hidden="true">
-            {getShards().map((s, i) => (
-              <div
-                key={i}
-                className="intro-shard"
-                style={
-                  {
-                    "--clip": s.clip,
-                    "--dx": s.dx,
-                    "--dy": s.dy,
-                    "--rot": s.rot,
-                    "--delay": s.delay,
-                    "--dur": s.dur,
-                  } as CSSProperties
-                }
-              >
-                <LoaderContent pct={100} />
-              </div>
-            ))}
-          </div>
-        </>
-      ) : (
-        <LoaderContent pct={pct} />
-      )}
+      <LoaderContent pct={pct} />
+      <div className="intro-shards" aria-hidden="true">
+        {shardEls}
+      </div>
+      {/* After the shards so the impact flash paints over the glass. */}
+      <div className="intro-flash" aria-hidden="true" />
     </div>
   );
 }
