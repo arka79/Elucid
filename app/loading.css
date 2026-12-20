@@ -1,36 +1,83 @@
 /* ============================================================
    Elucid — boot / loading overlay
-   Scoped under .intro (plus .intro-leaving for the exit).
+   Scoped under .intro (plus .intro-break for the glass-break exit).
    Tokens come from app/globals.css. Timings mirror the constants
-   in components/views/LoadingScreen.tsx (count 1700ms, pause 150ms, leave 480ms).
+   in components/views/LoadingScreen.tsx (count 1700ms, pause 150ms,
+   break 950ms).
    ============================================================ */
 
 .intro {
   position: fixed;
   inset: 0;
   z-index: 100; /* above .topbar (40) and .toast (60) */
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  cursor: default;
+}
+
+/* Parchment + grain: shared by the intact overlay and each glass shard so a
+   shard at t=0 is pixel-identical to the loader. */
+.intro,
+.intro-shard {
   display: grid;
   place-items: center;
   padding: 24px;
-  overflow: hidden;
   background-color: var(--bg);
   background-image:
     repeating-linear-gradient(0deg, rgba(19, 37, 74, .016) 0 1px, transparent 1px 4px),
     repeating-linear-gradient(90deg, rgba(19, 37, 74, .011) 0 1px, transparent 1px 4px);
   background-repeat: repeat;
-  color: var(--ink);
-  font-family: var(--font-sans);
-  cursor: default;
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 480ms var(--ease), transform 480ms var(--ease);
 }
 
-.intro-leaving {
-  opacity: 0;
-  transform: translateY(-10px);
+/* ---------- Glass-break exit ---------- */
+/* The root goes transparent so the app mounted underneath shows through the
+   gaps; only the shards carry the parchment. No root fade, no root lift. */
+.intro-break {
+  background: transparent;
   pointer-events: none;
 }
+
+.intro-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: intro-flash 220ms var(--ease) both;
+}
+
+.intro-shards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.intro-shard {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--clip);
+  -webkit-clip-path: var(--clip);
+  will-change: transform, opacity;
+  animation: intro-shard var(--dur, 760ms) cubic-bezier(.22, .68, .3, 1) var(--delay, 0ms) both;
+  transform-origin: 50% 48%;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .8)) drop-shadow(0 10px 22px rgba(19, 37, 74, .16));
+}
+
+/* Shard copies of the loader column mount fresh, so freeze their entrance
+   animations at the final state the intact column held when the glass broke. */
+.intro-shard .intro-logo,
+.intro-shard .intro-bar,
+.intro-shard .intro-tagline,
+.intro-shard .intro-status,
+.intro-shard .intro-dot,
+.intro-shard .intro-sep {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+.intro-shard .intro-bar { transform: scaleX(1); }
 
 /* ---------- Column ---------- */
 .intro-col {
@@ -175,15 +222,29 @@
   to { opacity: 1; transform: scale(1); }
 }
 
+@keyframes intro-flash {
+  0% { opacity: 0; }
+  18% { opacity: .5; }
+  100% { opacity: 0; }
+}
+
+@keyframes intro-shard {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+  55% { opacity: 1; }
+  100% { transform: translate3d(var(--dx, 0), var(--dy, 20vmax), 0) rotate(var(--rot, 0deg)) scale(.96); opacity: 0; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
-  .intro { padding: 20px; }
+  .intro,
+  .intro-shard { padding: 20px; }
   .intro-tagline { margin-top: 20px; font-size: 23px; }
   .intro-percent { margin-top: 24px; }
 }
 
 @media (max-width: 380px) {
-  .intro { padding: 16px; }
+  .intro,
+  .intro-shard { padding: 16px; }
   .intro-logo { width: 152px; }
   .intro-bar { height: 10px; margin-top: 12px; }
   .intro-tagline { font-size: 21px; }
@@ -193,12 +254,6 @@
 
 /* ---------- Reduced motion: static final state ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .intro,
-  .intro-leaving {
-    transform: none;
-    transition: none;
-  }
-  .intro-leaving { opacity: 0; }
   .intro-logo,
   .intro-bar,
   .intro-tagline,
@@ -210,4 +265,7 @@
     transform: none;
   }
   .intro-bar { transform: scaleX(1); }
+  /* JS skips intro-break under reduced motion; neutralize the break pieces anyway. */
+  .intro-shard,
+  .intro-flash { animation: none; }
 }
