@@ -1,0 +1,303 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { AnalyseResult, ScopeResult, WorkType, Finding } from "@/lib/types";
+import { RULEBOOKS } from "@/lib/rulebooks";
+import { analyse, scopeCheck, EXAMPLES } from "@/lib/engine";
+import { TopBar } from "@/components/Stepper";
+import { StepWorkType } from "@/components/views/StepWorkType";
+import { StepMessage } from "@/components/views/StepMessage";
+import { Workspace, type WorkspaceTab } from "@/components/views/Workspace";
+
+function lsGet<T>(k: string): T | null {
+  try {
+    const v = localStorage.getItem(k);
+    return v ? (JSON.parse(v) as T) : null;
+  } catch {
+    return null;
+  }
+}
+function lsSet(k: string, v: unknown) {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {}
+}
+function lsRaw(k: string): string | null {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+}
+
+async function copyText(t: string) {
+  try {
+    await navigator.clipboard.writeText(t);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = t;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch {}
+    document.body.removeChild(ta);
+  }
+}
+
+interface Session {
+  message?: string;
+  workType?: WorkType;
+  result?: AnalyseResult | null;
+  notes?: string;
+  questionEdits?: Record<string, string>;
+}
+
+export default function ElucidApp() {
+  const [step, setStep] = useState(1);
+  const [workType, setWorkType] = useState<WorkType>("video");
+  const [message, setMessage] = useState("");
+  const [result, setResult] = useState<AnalyseResult | null>(null);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("findings");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [questionEdits, setQuestionEdits] = useState<Record<string, string>>({});
+  const [briefOverrides, setBriefOverrides] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState("");
+  const [scopeMessage, setScopeMessage] = useState("");
+  const [scopeResult, setScopeResult] = useState<ScopeResult | null>(null);
+  const [scopeAdded, setScopeAdded] = useState<{ label: string }[]>([]);
+  const [analysing, setAnalysing] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const toast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMsg(null), 2600);
+  }, []);
+
+  const persist = useCallback(
+    (over?: Partial<Session>) => {
+      lsSet("elucid.session", {
+        message,
+        workType,
+        result,
+        notes,
+        questionEdits,
+        ...over,
+      } satisfies Session);
+      try {
+        localStorage.setItem("elucid.workType", workType);
+      } catch {}
+    },
+    [message, workType, result, notes, questionEdits],
+  );
+
+  // Restore session once on mount (client-only).
+  useEffect(() => {
+    const saved = lsGet<Session>("elucid.session") ?? {};
+    const wtSaved = lsRaw("elucid.workType") as WorkType | null;
+    const wt = wtSaved || saved.workType || "video";
+    setWorkType(wt);
+    setMessage(saved.message || "");
+    setResult(saved.result ?? null);
+    setQuestionEdits(saved.questionEdits || {});
+    setNotes(saved.notes || "");
+    if (saved.result && saved.message) setStep(3);
+    else if (saved.message) setStep(2);
+  }, []);
+
+  const qText = useCallback(
+    (findingId: string, fallback: string) =>
+      questionEdits[findingId] != null ? questionEdits[findingId] : fallback,
+    [questionEdits],
+  );
+
+  const briefText = useCallback(() => {
+    const words: string[] = [];
+    (result?.findings ?? []).forEach((f) => {
+      if ((f.status === "confirmed" || f.status === "unclear") && f.source_quote && !words.includes(f.source_quote)) {
+        words.push(f.source_quote);
+      }
+    });
+    const items = [
+      ...(result?.findings ?? []).map((f) => ({ id: f.id, label: f.requirement, status: f.status as string })),
+      ...scopeAdded.map((a, i) => ({ id: "scope-" + i, label: a.label, status: "added" })),
+    ];
+    const checked = (id: string, status: string) => {
+      const ov = briefOverrides[id];
+      if (ov === "on") return true;
+      if (ov === "off") return false;
+      return status === "confirmed";
+    };
+    const conf: string[] = [];
+    const tbc: string[] = [];
+    items.forEach((it) => (checked(it.id, it.status) ? conf : tbc).push(it.label));
+    const qs = result ? result.questions.map((q, i) => `${i + 1}. ${qText(q.findingId, q.text)}`).join("\n") : "";
+    return (
+      "Client's words\n" +
+      words.map((w) => `“${w}”`).join("\n") +
+      "\n\nConfirmed by client\n" +
+      conf.join("\n") +
+      "\n\nTo be confirmed\n" +
+      tbc.join("\n") +
+      "\n\nYour notes\n" +
+      (notes || "") +
+      "\n\nQuestions\n" +
+      qs
+    );
+  }, [result, scopeAdded, briefOverrides, notes, qText]);
+
+  const handleAnalyse = () => {
+    if (!message.trim()) return;
+    setStep(3);
+    setAnalysing(true);
+    setActiveTab("findings");
+    setSelectedId(null);
+    setTimeout(() => {
+      const r = analyse(workType, message);
+      setResult(r);
+      setAnalysing(false);
+      lsSet("elucid.session", { message, workType, result: r, notes, questionEdits });
+    }, 700);
+  };
+
+  const handleSelectFinding = (id: string) => {
+    setSelectedId((prev) => (prev === id ? null : id));
+    requestAnimationFrame(() => {
+      const m = document.querySelector(`mark.hl[data-fid="${id}"]`);
+      m?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
+
+  const focusQuestion = (findingId: string) => {
+    setActiveTab("questions");
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`q-${findingId}`) as HTMLInputElement | null;
+      if (el) {
+        el.focus();
+        el.select();
+      }
+    });
+  };
+
+  const handleScopeCheck = () => {
+    if (!scopeMessage.trim()) return;
+    const confirmed: Finding[] = result ? result.findings.filter((f) => f.status === "confirmed") : [];
+    setScopeResult(scopeCheck(confirmed, scopeMessage));
+  };
+
+  const handleCopyQuestion = async (quote: string) => {
+    await copyText(`Hi, just to confirm — is "${quote}" part of this project, or an addition?`);
+    toast("Question copied");
+  };
+
+  const handleAddScope = (quote: string) => {
+    setScopeAdded((prev) => (prev.some((a) => a.label === quote) ? prev : [...prev, { label: quote }]));
+    toast("Added to brief");
+  };
+
+  const handleShareLink = async () => {
+    const link = window.location.origin + window.location.pathname + "?view=client";
+    await copyText(link);
+    toast("Demo link — works on this device");
+  };
+
+  const handleCopyBrief = async () => {
+    await copyText(briefText());
+    toast("Brief copied");
+  };
+
+  const handleNavigate = (n: number) => {
+    if (n < step) setStep(n);
+  };
+
+  return (
+    <>
+      <TopBar step={step} onNavigate={handleNavigate} />
+      <main className="wrap">
+        {step === 1 && (
+          <StepWorkType
+            workType={workType}
+            onSelect={(wt) => {
+              setWorkType(wt);
+              try {
+                localStorage.setItem("elucid.workType", wt);
+              } catch {}
+            }}
+            onContinue={() => setStep(2)}
+            onExample={() => {
+              setMessage(EXAMPLES?.[workType] ?? "");
+              setStep(2);
+              persist({ message: EXAMPLES?.[workType] ?? "" });
+            }}
+          />
+        )}
+        {step === 2 && (
+          <StepMessage
+            workType={workType}
+            message={message}
+            onMessageChange={(m) => {
+              setMessage(m);
+              lsSet("elucid.session", { message: m, workType, result, notes, questionEdits });
+            }}
+            onAnalyse={handleAnalyse}
+            onChangeType={() => setStep(1)}
+            onClear={() => {
+              setMessage("");
+              persist({ message: "" });
+            }}
+            analysing={analysing}
+          />
+        )}
+        {step === 3 && (
+          <Workspace
+            workType={workType}
+            workTypeLabel={RULEBOOKS[workType]?.label}
+            message={message}
+            result={result}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            selectedId={selectedId}
+            onSelectFinding={handleSelectFinding}
+            onEditFinding={focusQuestion}
+            onAddToQuestions={focusQuestion}
+            questionEdits={questionEdits}
+            onQuestionEdit={(id, v) => {
+              const next = { ...questionEdits, [id]: v };
+              setQuestionEdits(next);
+              lsSet("elucid.session", { message, workType, result, notes, questionEdits: next });
+            }}
+            briefOverrides={briefOverrides}
+            onToggleBrief={(id, checked) =>
+              setBriefOverrides((prev) => ({ ...prev, [id]: checked ? "on" : "off" }))
+            }
+            notes={notes}
+            onNotesChange={(n) => {
+              setNotes(n);
+              lsSet("elucid.session", { message, workType, result, notes: n, questionEdits });
+            }}
+            scopeAdded={scopeAdded}
+            onAddScope={handleAddScope}
+            scopeMessage={scopeMessage}
+            onScopeMessageChange={setScopeMessage}
+            scopeResult={scopeResult}
+            onScopeCheck={handleScopeCheck}
+            onClearScope={() => {
+              setScopeMessage("");
+              setScopeResult(null);
+            }}
+            onCopyQuestion={handleCopyQuestion}
+            analysing={analysing}
+            onCopyBrief={handleCopyBrief}
+            onShareLink={handleShareLink}
+            onToast={toast}
+          />
+        )}
+      </main>
+      {toastMsg ? <div className="toast show">{toastMsg}</div> : null}
+    </>
+  );
+}

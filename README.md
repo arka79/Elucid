@@ -6,20 +6,21 @@ ranked risks + questions, an editable brief, and a scope-drift check.
 
 ## Run
 ```
-python3 -m http.server 8791   # then open http://localhost:8791
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
-No build step, no dependencies. Static HTML/CSS/JS.
+
+Next.js 16 (App Router) · React 19 · TypeScript · plain CSS (`app/globals.css`).
 
 ## Structure
-- `index.html` — shell
-- `js/rulebooks.js` — work-type packs (video/graphic/web/other): required decisions, vague terms, risk reasons, question templates
-- `js/engine.js` — deterministic mock of the backend contract:
-  `analyse(workType, message) -> {findings, score, risks, questions, conflicts}`
-  `scopeCheck(confirmed, newMessage) -> {outOfScope, withinScope}`
-  Swap for `POST /api/analyse` + `POST /api/scope-check` (Gemini + Zod) when the backend lands — findings/score shapes already match the handoff data model.
-- `js/app.js` — all views: work-type → message → workspace (Findings/Risks/Questions/Brief/Scope check) + client-confirm view (`?view=client`, demo data via localStorage)
-- `styles.css` — design system matching the supplied mockups (navy/serif on warm off-white)
-- `assets/` — logo + favicon (from supplied logo.png)
+- `lib/types.ts` — shared request/result types (Finding, AnalyseResult, ScopeResult…)
+- `lib/rulebooks.ts` — work-type packs (video/graphic/web/other): required decisions, vague terms, risk reasons, question templates
+- `lib/engine.ts` — deterministic mock of the backend: `analyse(workType, message)` and `scopeCheck(confirmed, newMessage)`
+- `app/api/analyse/route.ts`, `app/api/scope-check/route.ts` — POST routes with input validation; swap the engine call for Gemini + Zod when the backend lands (response shapes already match)
+- `components/ElucidApp.tsx` — flow state: work-type → message → workspace (Findings / Risks / Questions / Brief / Scope check)
+- `components/views/ClientConfirm.tsx` — no-login client confirmation (`/?view=client`; demo data from `?d=` base64 or last local session)
+- `app/globals.css` — design system matching the supplied mockups; `public/` — logo + favicon
 
 ## Rules honoured
 Evidence before assumptions: confirmed/unclear findings always carry an exact
