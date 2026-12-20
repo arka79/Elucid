@@ -1,3 +1,5 @@
+import { Brand } from "@/components/Brand";
+
 const LABELS = ["Work type", "Message", "Analysis"];
 
 export function Stepper({
@@ -56,13 +58,11 @@ export function TopBar({
     <header className={"topbar" + (solo ? " topbar-solo" : "")}>
       {onHome && !solo ? (
         <button type="button" className="brand brand-btn" onClick={onHome} aria-label="Elucid — back to start">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={121} height={34} />
+          <Brand />
         </button>
       ) : (
         <a className="brand" href="/" aria-label="Elucid — home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={121} height={34} />
+          <Brand />
         </a>
       )}
       {client ? (

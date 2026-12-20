@@ -268,8 +268,8 @@ mark::selection, mark.hl::selection { background: var(--lavender-hover); color: 
   padding: 0;
   cursor: pointer;
 }
-.brand img { height: 28px; width: auto; display: block; }
-img.brand { height: 28px; width: auto; display: block; }
+.brand-lockup { display: inline-flex; align-items: center; gap: 9px; }
+.brand-mark { width: 30px; height: 30px; flex: none; display: block; }
 .brand-text {
   font-family: var(--font-display);
   font-size: 24px;
@@ -289,7 +289,9 @@ img.brand { height: 28px; width: auto; display: block; }
   border: 0;
   box-shadow: none;
 }
-.topbar-solo .brand img { height: 34px; }
+.topbar-solo .brand-lockup { gap: 11px; }
+.topbar-solo .brand-mark { width: 36px; height: 36px; }
+.topbar-solo .brand-text { font-size: 29px; }
 .topbar-solo .brand { cursor: default; }
 
 .topbar-note {
@@ -1976,7 +1978,9 @@ textarea.q-input { min-height: 60px; resize: vertical; }
     padding: 8px 12px;
     border-radius: 16px;
   }
-  .brand img, img.brand { height: 24px; }
+  .brand-lockup { gap: 7px; }
+  .brand-mark { width: 26px; height: 26px; }
+  .brand-text { font-size: 21px; }
   .topbar-note { display: none; }
   .step-item { padding: 4px 8px 4px 5px; gap: 5px; }
   .step-label { font-size: 12px; }

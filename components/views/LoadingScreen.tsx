@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Brand } from "@/components/Brand";
 
 /* Keep these in step with the animation durations in app/loading.css. */
 const COUNT_MS = 1700;
@@ -14,8 +15,7 @@ function LoaderContent({ pct }: { pct: number }) {
     <div className="intro-col">
       <span className="sr-only" role="status">Loading Elucid</span>
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="intro-logo" src="/logo.png" alt="Elucid" width={178} height={50} />
+      <Brand className="intro-logo" />
 
       <span className="intro-bar" aria-hidden="true" />
 

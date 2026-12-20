@@ -194,6 +194,7 @@ string of at most 5000 characters; otherwise `400`.
 app/
   page.tsx                 App shell + server-side ?view=client / ?d= handling
   layout.tsx               EB Garamond + Figtree via next/font, metadata
+  icon.svg                 Aperture mark favicon (app/favicon.ico fallback)
   globals.css              Design tokens and component styles
   cover.css                Cover screen and worked-example card
   loading.css              Intro/loading screen and paper-lift transition
@@ -202,6 +203,7 @@ app/
     scope-check/route.ts   POST /api/scope-check (validated)
 components/
   ElucidApp.tsx            Client flow state, localStorage session, copy actions
+  Brand.tsx                Aperture mark + wordmark lockup
   Stepper.tsx              Top bar / progress steps
   Highlight.tsx            Exact-quote highlighting in the message
   icons.tsx                Single custom 24px icon set
@@ -218,7 +220,7 @@ lib/
   types.ts                 Shared request/result types
   rulebooks.ts             Work-type decision packs and vague-term definitions
   engine.ts                Deterministic demo engine: analyse() and scopeCheck()
-public/                    Logo, favicon, custom cursor assets
+public/                    Custom cursor assets
 docs/screenshots/          README screenshots of the running app
 ```
 
