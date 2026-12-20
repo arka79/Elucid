@@ -6,8 +6,8 @@ type RGB = readonly [number, number, number];
 
 const TAU = Math.PI * 2;
 const DPR_CAP = 2;
-const PUSH_RADIUS = 160;
-const WASH_RADIUS = 220;
+const PUSH_RADIUS = 220;
+const WASH_RADIUS = 300;
 
 const FALLBACK: Record<string, string> = {
   "--ink": "#1A1A1A",
@@ -55,13 +55,13 @@ interface Speck {
 
 /* Large soft washes: positions/drift are viewport fractions so they adapt to any size. */
 const BLOBS: BlobSpec[] = [
-  { token: "--lavender", fx: 0.14, fy: 0.2, rf: 0.4, alpha: 0.085, ax: 0.06, ay: 0.05, s1: 0.1, s2: 0.08, ph1: 0.3, ph2: 1.2, pulse: 0.07 },
-  { token: "--sage", fx: 0.86, fy: 0.16, rf: 0.36, alpha: 0.1, ax: 0.05, ay: 0.06, s1: 0.08, s2: 0.11, ph1: 1.7, ph2: 0.4, pulse: 0.05 },
-  { token: "--coral", fx: 0.8, fy: 0.74, rf: 0.34, alpha: 0.055, ax: 0.06, ay: 0.05, s1: 0.09, s2: 0.07, ph1: 2.4, ph2: 1.9, pulse: 0.06 },
-  { token: "--green", fx: 0.2, fy: 0.82, rf: 0.36, alpha: 0.04, ax: 0.05, ay: 0.05, s1: 0.07, s2: 0.1, ph1: 0.9, ph2: 2.8, pulse: 0.05 },
-  { token: "--lavender", fx: 0.54, fy: 0.46, rf: 0.3, alpha: 0.05, ax: 0.08, ay: 0.06, s1: 0.12, s2: 0.09, ph1: 3.1, ph2: 0.2, pulse: 0.08 },
-  { token: "--orange", fx: 0.96, fy: 0.5, rf: 0.3, alpha: 0.04, ax: 0.04, ay: 0.07, s1: 0.08, s2: 0.12, ph1: 1.3, ph2: 2.2, pulse: 0.06 },
-  { token: "--green", fx: 0.5, fy: 1.02, rf: 0.26, alpha: 0.035, ax: 0.06, ay: 0.03, s1: 0.09, s2: 0.07, ph1: 2.0, ph2: 0.7, pulse: 0.04 },
+  { token: "--lavender", fx: 0.14, fy: 0.2, rf: 0.46, alpha: 0.15, ax: 0.11, ay: 0.09, s1: 0.22, s2: 0.18, ph1: 0.3, ph2: 1.2, pulse: 0.14 },
+  { token: "--sage", fx: 0.86, fy: 0.16, rf: 0.42, alpha: 0.17, ax: 0.09, ay: 0.11, s1: 0.18, s2: 0.24, ph1: 1.7, ph2: 0.4, pulse: 0.11 },
+  { token: "--coral", fx: 0.8, fy: 0.74, rf: 0.4, alpha: 0.12, ax: 0.11, ay: 0.09, s1: 0.2, s2: 0.17, ph1: 2.4, ph2: 1.9, pulse: 0.13 },
+  { token: "--green", fx: 0.2, fy: 0.82, rf: 0.42, alpha: 0.1, ax: 0.09, ay: 0.1, s1: 0.16, s2: 0.22, ph1: 0.9, ph2: 2.8, pulse: 0.12 },
+  { token: "--lavender", fx: 0.54, fy: 0.46, rf: 0.36, alpha: 0.11, ax: 0.12, ay: 0.1, s1: 0.26, s2: 0.19, ph1: 3.1, ph2: 0.2, pulse: 0.16 },
+  { token: "--orange", fx: 0.96, fy: 0.5, rf: 0.36, alpha: 0.1, ax: 0.08, ay: 0.12, s1: 0.17, s2: 0.25, ph1: 1.3, ph2: 2.2, pulse: 0.12 },
+  { token: "--green", fx: 0.5, fy: 1.02, rf: 0.32, alpha: 0.09, ax: 0.11, ay: 0.07, s1: 0.2, s2: 0.16, ph1: 2.0, ph2: 0.7, pulse: 0.1 },
 ];
 
 function parseColor(raw: string, fallback: string): RGB {
@@ -104,9 +104,9 @@ function wrap(v: number): number {
 }
 
 function speckCount(width: number): number {
-  if (width < 640) return 40;
-  if (width < 1024) return 64;
-  return 90;
+  if (width < 640) return 48;
+  if (width < 1024) return 76;
+  return 110;
 }
 
 export default function AmbientBackground() {
@@ -138,19 +138,19 @@ export default function AmbientBackground() {
     const buildSpeck = (): Speck => {
       const r = Math.random();
       const ci = r < 0.56 ? 0 : r < 0.72 ? 1 : r < 0.86 ? 2 : 3;
-      const alpha = ci === 0 ? 0.1 + Math.random() * 0.12 : 0.14 + Math.random() * 0.12;
+      const alpha = ci === 0 ? 0.18 + Math.random() * 0.16 : 0.22 + Math.random() * 0.16;
       const [cr, cg, cb] = speckRgb[ci];
       const dir = Math.random() * TAU;
-      const speed = 0.0015 + Math.random() * 0.004;
+      const speed = 0.006 + Math.random() * 0.012;
       return {
         fx: Math.random(),
         fy: Math.random(),
         vx: Math.cos(dir) * speed,
         vy: Math.sin(dir) * speed,
-        amp: 0.003 + Math.random() * 0.006,
-        freq: 0.12 + Math.random() * 0.22,
+        amp: 0.006 + Math.random() * 0.01,
+        freq: 0.22 + Math.random() * 0.32,
         phase: Math.random() * TAU,
-        size: 1 + Math.random() * 1.5,
+        size: 1.2 + Math.random() * 1.8,
         css: `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`,
         ox: 0,
         oy: 0,
@@ -225,14 +225,14 @@ export default function AmbientBackground() {
         const b = blobs[i];
         const x = (b.fx + Math.sin(t * b.s1 + b.ph1) * b.ax) * W;
         const y = (b.fy + Math.cos(t * b.s2 + b.ph2) * b.ay) * H;
-        const r = b.rf * d * (1 + Math.sin(t * b.pulse + b.ph1) * 0.05);
+        const r = b.rf * d * (1 + Math.sin(t * b.pulse + b.ph1) * 0.12);
         ctx.globalAlpha = b.alpha;
         ctx.drawImage(b.sprite, x - r, y - r, r * 2, r * 2);
       }
       ctx.globalAlpha = 1;
 
       if (interactive && wash > 0.01) {
-        ctx.globalAlpha = wash * 0.07;
+        ctx.globalAlpha = wash * 0.13;
         ctx.drawImage(washSprite, px - WASH_RADIUS, py - WASH_RADIUS, WASH_RADIUS * 2, WASH_RADIUS * 2);
         ctx.globalAlpha = 1;
       }
@@ -251,7 +251,7 @@ export default function AmbientBackground() {
           if (d2 < pushR2 && d2 > 0.0001) {
             const dist = Math.sqrt(d2);
             const f = 1 - dist / PUSH_RADIUS;
-            const push = f * f * 44 * wash;
+            const push = f * f * 80 * wash;
             const nx = dx / dist;
             const ny = dy / dist;
             s.ox += (nx * push * 0.82 - ny * push * 0.5 * s.tang - s.ox) * 0.07;
@@ -283,11 +283,11 @@ export default function AmbientBackground() {
     const tick = (dt: number) => {
       if (finePointer) {
         if (hasPointer) {
-          const k = 1 - Math.pow(1 - 0.07, dt * 60);
+          const k = 1 - Math.pow(1 - 0.1, dt * 60);
           px += (targetX - px) * k;
           py += (targetY - py) * k;
         }
-        const kw = 1 - Math.pow(1 - 0.045, dt * 60);
+        const kw = 1 - Math.pow(1 - 0.06, dt * 60);
         wash += ((pointerActive ? 1 : 0) - wash) * kw;
         if (!pointerActive && wash < 0.005) wash = 0;
       }
