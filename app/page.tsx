@@ -1,5 +1,4 @@
 import ElucidApp from "@/components/ElucidApp";
-import DataRain from "@/components/ui/data-rain";
 import { ClientConfirm, type ClientData } from "@/components/views/ClientConfirm";
 
 export default async function Page({
@@ -32,12 +31,6 @@ export default async function Page({
   );
 }
 
-// Background sits at fixed z-index 0; app content stacks above it in .app-layer.
 function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <DataRain count={2200} flowSpeed={1.15} />
-      <div className="app-layer">{children}</div>
-    </>
-  );
+  return <div className="app-layer">{children}</div>;
 }

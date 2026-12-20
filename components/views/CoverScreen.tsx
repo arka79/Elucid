@@ -91,6 +91,30 @@ export function CoverScreen({ onStart }: { onStart: () => void }) {
 
   return (
     <section className="cover" aria-labelledby="cover-title">
+      {/* Decorative curved ribbons (Wispr-style); hidden from AT. */}
+      <svg
+        className="cover-ribbon"
+        viewBox="0 0 1120 560"
+        preserveAspectRatio="xMidYMin meet"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <path id="cover-ribbon-left" d="M 28 60 Q 150 280 40 520" fill="none" />
+          <path id="cover-ribbon-right" d="M 1092 40 Q 972 270 1088 522" fill="none" />
+        </defs>
+        <text className="cover-ribbon-sans">
+          <textPath href="#cover-ribbon-left" startOffset="2%">
+            CONFIRMED · UNCLEAR · MISSING ·
+          </textPath>
+        </text>
+        <text className="cover-ribbon-serif">
+          <textPath href="#cover-ribbon-right" startOffset="4%">
+            Evidence before assumptions ·
+          </textPath>
+        </text>
+      </svg>
+
       <div className="cover-copy">
         <p className="cover-kicker">For freelancers who’d rather ask than assume</p>
 
