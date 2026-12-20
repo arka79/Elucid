@@ -2072,34 +2072,44 @@ textarea.q-input { min-height: 60px; resize: vertical; }
 }
 
 /* ---------- 24. Custom cursor ---------- */
-/* Black arrow (32×32, hotspot at the tip); falls back to the OS cursor. */
+/* Black arrow (24×24, hotspot at the tip); falls back to the OS cursor. */
 *,
 *::before,
 *::after {
-  cursor: url("/cursor.png") 2 3, auto !important;
+  cursor: url("/cursor.png") 1 1, auto !important;
 }
-/* Black pointing hand on anything clickable; pressed variant on click. */
-a, button, [role="button"], [role="tab"], summary, select, label,
-input[type="checkbox"], input[type="radio"], input[type="range"], input[type="file"],
-.wt-card, .finding-card, .example-chip, .tab, .chip, .check-row,
-.cover-cta, .cover-see {
-  cursor: url("/cursor-hand.png") 16 2, pointer !important;
+/* Black pointing hand on anything clickable, including its children. */
+:is(a, button, [role="button"], [role="tab"], summary, select, label,
+  input[type="checkbox"], input[type="radio"], input[type="range"], input[type="file"],
+  .wt-card, .finding-card, .example-chip, .tab, .chip, .check-row,
+  .cover-cta, .cover-see, .intro),
+:is(a, button, [role="button"], [role="tab"], summary, select, label,
+  input[type="checkbox"], input[type="radio"], input[type="range"], input[type="file"],
+  .wt-card, .finding-card, .example-chip, .tab, .chip, .check-row,
+  .cover-cta, .cover-see, .intro) * {
+  cursor: url("/cursor-hand.png") 12 2, pointer !important;
 }
-a:active, button:active, [role="button"]:active, [role="tab"]:active, summary:active, label:active,
-.wt-card:active, .finding-card:active, .example-chip:active, .tab:active, .chip:active, .check-row:active,
-.cover-cta:active, .cover-see:active {
-  cursor: url("/cursor-hand-active.png") 16 2, pointer !important;
+:is(a, button, [role="button"], [role="tab"], summary, select, label,
+  .wt-card, .finding-card, .example-chip, .tab, .chip, .check-row,
+  .cover-cta, .cover-see, .intro):active,
+:is(a, button, [role="button"], [role="tab"], summary, select, label,
+  .wt-card, .finding-card, .example-chip, .tab, .chip, .check-row,
+  .cover-cta, .cover-see, .intro):active * {
+  cursor: url("/cursor-hand-active.png") 12 2, pointer !important;
 }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
 textarea,
-[contenteditable="true"] {
+[contenteditable="true"],
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) *,
+textarea *,
+[contenteditable="true"] * {
   cursor: text !important;
 }
-button:disabled,
-input:disabled,
-select:disabled,
-textarea:disabled,
-[aria-disabled="true"],
-.step-dot:disabled {
+button:disabled, button:disabled *,
+input:disabled, input:disabled *,
+select:disabled, select:disabled *,
+textarea:disabled, textarea:disabled *,
+[aria-disabled="true"], [aria-disabled="true"] *,
+.step-dot:disabled, .step-dot:disabled * {
   cursor: not-allowed !important;
 }

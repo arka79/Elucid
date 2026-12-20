@@ -33,6 +33,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${garamond.variable} ${figtree.variable}`}>
+      <head>
+        {/* Preload so the custom cursors paint instantly on first hover. */}
+        <link rel="preload" as="image" href="/cursor.png" />
+        <link rel="preload" as="image" href="/cursor-hand.png" />
+        <link rel="preload" as="image" href="/cursor-hand-active.png" />
+      </head>
       <body>{children}</body>
     </html>
   );
