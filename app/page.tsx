@@ -1,6 +1,6 @@
 import ElucidApp from "@/components/ElucidApp";
 import { ClientConfirm, type ClientData } from "@/components/views/ClientConfirm";
-import PaperAurora from "@/components/ui/PaperAurora";
+import FluidInkBackground from "@/components/ui/FluidInkBackground";
 
 export default async function Page({
   searchParams,
@@ -35,7 +35,7 @@ export default async function Page({
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <PaperAurora />
+      <FluidInkBackground />
       <div className="app-layer">{children}</div>
     </>
   );
