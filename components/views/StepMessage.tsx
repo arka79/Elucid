@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { WorkType } from "@/lib/types";
 import { RULEBOOKS } from "@/lib/rulebooks";
 import { EXAMPLES } from "@/lib/engine";
@@ -25,10 +26,16 @@ export function StepMessage({
   const label = RULEBOOKS[workType]?.label ?? workType;
   const example = EXAMPLES?.[workType] ?? "";
   const blank = !message.trim();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const nearLimit = message.length > 4500;
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   return (
-    <>
-      <h1 className="screen-title">Paste the client&apos;s message</h1>
+    <section className="screen-enter" aria-labelledby="msg-title">
+      <h1 id="msg-title" className="screen-title">Paste the client&apos;s message</h1>
       <p className="screen-sub">
         Elucid will separate what the client said from what is unclear or missing.
       </p>
@@ -42,32 +49,59 @@ export function StepMessage({
       </div>
       <div className="msg-input-wrap" style={{ marginTop: 18 }}>
         <textarea
+          id="client-message"
+          ref={inputRef}
           className="msg-input"
           maxLength={5000}
           placeholder={example}
           value={message}
+          aria-label="Client message"
           onChange={(e) => onMessageChange(e.target.value)}
+          onKeyDown={(e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+              e.preventDefault();
+              if (!blank && !analysing) onAnalyse();
+            }
+          }}
         />
-        <div className="char-count">{message.length.toLocaleString()} / 5,000 characters</div>
+        <div className={"char-count" + (nearLimit ? " over" : "")}>
+          {message.length.toLocaleString()} / 5,000 characters
+        </div>
+        <p className="input-hint">
+          Your original message is never changed.{" "}
+          <span style={{ whiteSpace: "nowrap" }}>
+            <span className="kbd">Ctrl</span>/<span className="kbd">⌘</span> + <span className="kbd">Enter</span> to analyse
+          </span>
+        </p>
       </div>
-      <p className="fine-print">Your original message is never changed.</p>
       <div className="actions-row">
-        <button type="button" className="btn-primary" disabled={blank || analysing} onClick={onAnalyse}>
-          Analyse message <Icon name="arrow" size={16} />
+        <button
+          type="button"
+          className="btn-primary btn-lg"
+          disabled={blank || analysing}
+          onClick={onAnalyse}
+        >
+          {analysing ? "Analysing…" : "Analyse message"}{" "}
+          <Icon name={analysing ? "dots" : "arrow"} size={16} />
         </button>
-        <button type="button" className="btn-link" onClick={onClear}>
+        <button type="button" className="btn-link" disabled={blank} onClick={onClear}>
           Clear
         </button>
       </div>
-      <div className="warn-list">
-        <p>
-          <Icon name="shield" size={18} /> Don&apos;t paste sensitive data.
-        </p>
-        <p>
-          <Icon name="info" size={18} /> Elucid can be wrong. Check every finding against the message.
-        </p>
-      </div>
-      <p className="foot-note">Elucid can be wrong. Check every finding against the message.</p>
-    </>
+      <ul className="warn-list">
+        <li>
+          <Icon name="shield" size={17} />
+          <span>
+            <strong>Don&apos;t paste sensitive data.</strong>
+          </span>
+        </li>
+        <li>
+          <Icon name="info" size={17} />
+          <span>
+            Elucid can be wrong. <strong>Check every finding against the message.</strong>
+          </span>
+        </li>
+      </ul>
+    </section>
   );
 }

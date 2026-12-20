@@ -23,11 +23,15 @@ export function Stepper({
                 className={"step-dot" + (done ? " done" : cur ? " current" : " todo")}
                 disabled={!done}
                 onClick={() => done && onNavigate?.(n)}
-                aria-label={done ? `Go back to ${label}` : label}
+                aria-label={done ? `Back to step ${n}: ${label}` : label}
+              />
+              {/* the tick is drawn by CSS (.step-dot.done::after) */}
+              <span
+                className={"step-label" + (cur ? " active" : done ? " done" : "")}
+                aria-current={cur ? "step" : undefined}
               >
-                {done ? "✓" : ""}
-              </button>
-              <span className={"step-label" + (cur ? " active" : done ? " done" : "")}>{label}</span>
+                {label}
+              </span>
             </span>
           );
         })}
@@ -48,7 +52,7 @@ export function TopBar({
   return (
     <header className="topbar">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" className="brand" alt="Elucid" height={36} />
+      <img src="/logo.png" className="brand" alt="Elucid" width={121} height={34} />
       {client ? (
         <span className="topbar-note">Shared by your freelancer</span>
       ) : (

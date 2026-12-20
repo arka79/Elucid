@@ -32,7 +32,11 @@ export function ScopeTab({
     <>
       <h2 className="screen-title">Scope change</h2>
       <p className="screen-sub">Paste the client&apos;s later message</p>
+      <label htmlFor="scope-message" className="sr-only">
+        Client&apos;s later message
+      </label>
       <textarea
+        id="scope-message"
         className="msg-input"
         maxLength={5000}
         placeholder="Paste a later message from the client…"
@@ -40,20 +44,20 @@ export function ScopeTab({
         onChange={(e) => onScopeMessageChange(e.target.value)}
       />
       <div className="char-count">{scopeMessage.length.toLocaleString()} / 5,000 characters</div>
-      <div className="actions-row">
+      <div className="actions-row" style={{ marginTop: 0 }}>
         <button type="button" className="btn-link" onClick={() => onScopeMessageChange(EXAMPLE)}>
           Use example
         </button>
-        <button type="button" className="btn-primary" onClick={onScopeCheck}>
+        <button type="button" className="btn-primary" disabled={!scopeMessage.trim()} onClick={onScopeCheck}>
           Check scope change <Icon name="arrow" size={16} />
         </button>
-        <button type="button" className="btn-link" onClick={onClearScope}>
+        <button type="button" className="btn-link" disabled={!scopeMessage && !scopeResult} onClick={onClearScope}>
           Clear
         </button>
       </div>
       {scopeResult ? (
         <>
-          <h3>
+          <h3 className="group-title">
             {scopeResult.outOfScope?.length
               ? `${scopeResult.outOfScope.length} new requests outside the confirmed scope`
               : "No new requests outside the confirmed scope"}
@@ -62,10 +66,12 @@ export function ScopeTab({
             const added = (addedQuotes ?? []).includes(o.quote);
             return (
               <div className="scope-row" key={o.quote}>
-                <span className="scope-badge warn">⚠ Scope change</span>
-                <p>Evidence: “{o.quote}”</p>
-                <p>{o.reason}</p>
-                <div className="actions-row">
+                <span className="scope-badge warn">
+                  <Icon name="warn" size={14} /> Scope change
+                </span>
+                <p className="evidence">Evidence: “{o.quote}”</p>
+                <p className="reason">{o.reason}</p>
+                <div className="actions-row" style={{ marginTop: 0 }}>
                   <button type="button" className="btn-secondary" onClick={() => onCopyQuestion?.(o.quote)}>
                     Copy question
                   </button>
@@ -75,23 +81,33 @@ export function ScopeTab({
                     disabled={added}
                     onClick={() => onAddToBrief?.(o.quote)}
                   >
-                    {added ? "Added ✓" : "Add to brief as To be confirmed"}
+                    {added ? (
+                      <>
+                        <Icon name="check" size={14} /> Added
+                      </>
+                    ) : (
+                      "Add to brief as To be confirmed"
+                    )}
                   </button>
                 </div>
               </div>
             );
           })}
           {(scopeResult.withinScope || []).map((q, i) => (
-            <p className="scope-row" key={i}>
-              ✓ Within confirmed scope: “{withinText(q)}”
-            </p>
+            <div className="scope-row" key={i}>
+              <span className="scope-badge ok">
+                <Icon name="check" size={14} /> Within confirmed scope
+              </span>
+              <p className="evidence">“{withinText(q)}”</p>
+            </div>
           ))}
         </>
       ) : (
         <p className="empty-state">No scope check yet. Paste a later message and run a check.</p>
       )}
-      <div className="banner-warn">
-        <Icon name="info" size={18} /> Flags are suggestions, not verdicts. Not a legal contract.
+      <div className="banner-warn" role="note">
+        <Icon name="info" size={18} />
+        <div>Flags are suggestions, not verdicts. Not a legal contract.</div>
       </div>
     </>
   );

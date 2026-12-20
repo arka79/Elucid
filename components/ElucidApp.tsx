@@ -53,6 +53,8 @@ interface Session {
   result?: AnalyseResult | null;
   notes?: string;
   questionEdits?: Record<string, string>;
+  briefOverrides?: Record<string, string>;
+  scopeAdded?: { label: string }[];
 }
 
 export default function ElucidApp() {
@@ -86,14 +88,26 @@ export default function ElucidApp() {
         result,
         notes,
         questionEdits,
+        briefOverrides,
+        scopeAdded,
         ...over,
       } satisfies Session);
       try {
         localStorage.setItem("elucid.workType", workType);
       } catch {}
     },
-    [message, workType, result, notes, questionEdits],
+    [message, workType, result, notes, questionEdits, briefOverrides, scopeAdded],
   );
+
+  // Escape clears the selected finding (and its highlight on the message).
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedId]);
 
   // Restore session once on mount (client-only).
   useEffect(() => {
@@ -105,6 +119,8 @@ export default function ElucidApp() {
     setResult(saved.result ?? null);
     setQuestionEdits(saved.questionEdits || {});
     setNotes(saved.notes || "");
+    setBriefOverrides(saved.briefOverrides || {});
+    setScopeAdded(Array.isArray(saved.scopeAdded) ? saved.scopeAdded : []);
     if (saved.result && saved.message) setStep(3);
     else if (saved.message) setStep(2);
   }, []);
@@ -160,7 +176,7 @@ export default function ElucidApp() {
       const r = analyse(workType, message);
       setResult(r);
       setAnalysing(false);
-      lsSet("elucid.session", { message, workType, result: r, notes, questionEdits });
+      persist({ result: r });
     }, 700);
   };
 
@@ -195,7 +211,10 @@ export default function ElucidApp() {
   };
 
   const handleAddScope = (quote: string) => {
-    setScopeAdded((prev) => (prev.some((a) => a.label === quote) ? prev : [...prev, { label: quote }]));
+    if (scopeAdded.some((a) => a.label === quote)) return;
+    const next = [...scopeAdded, { label: quote }];
+    setScopeAdded(next);
+    persist({ scopeAdded: next });
     toast("Added to brief");
   };
 
@@ -241,7 +260,7 @@ export default function ElucidApp() {
             message={message}
             onMessageChange={(m) => {
               setMessage(m);
-              lsSet("elucid.session", { message: m, workType, result, notes, questionEdits });
+              persist({ message: m });
             }}
             onAnalyse={handleAnalyse}
             onChangeType={() => setStep(1)}
@@ -268,16 +287,18 @@ export default function ElucidApp() {
             onQuestionEdit={(id, v) => {
               const next = { ...questionEdits, [id]: v };
               setQuestionEdits(next);
-              lsSet("elucid.session", { message, workType, result, notes, questionEdits: next });
+              persist({ questionEdits: next });
             }}
             briefOverrides={briefOverrides}
-            onToggleBrief={(id, checked) =>
-              setBriefOverrides((prev) => ({ ...prev, [id]: checked ? "on" : "off" }))
-            }
+            onToggleBrief={(id, checked) => {
+              const next = { ...briefOverrides, [id]: checked ? "on" : "off" };
+              setBriefOverrides(next);
+              persist({ briefOverrides: next });
+            }}
             notes={notes}
             onNotesChange={(n) => {
               setNotes(n);
-              lsSet("elucid.session", { message, workType, result, notes: n, questionEdits });
+              persist({ notes: n });
             }}
             scopeAdded={scopeAdded}
             onAddScope={handleAddScope}
@@ -297,7 +318,9 @@ export default function ElucidApp() {
           />
         )}
       </main>
-      {toastMsg ? <div className="toast show">{toastMsg}</div> : null}
+      <div className={"toast" + (toastMsg ? " show" : "")} role="status" aria-live="polite">
+        {toastMsg}
+      </div>
     </>
   );
 }

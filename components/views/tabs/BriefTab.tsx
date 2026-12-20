@@ -32,7 +32,7 @@ export function BriefTab({
   });
 
   const items = [
-    ...(result?.findings ?? []).map((f) => ({ id: f.id, label: f.requirement, status: f.status })),
+    ...(result?.findings ?? []).map((f) => ({ id: f.id, label: f.requirement, status: f.status as string })),
     ...(scopeAdded ?? []).map((a, i) => ({ id: "scope-" + i, label: a.label, status: "added" as const })),
   ];
   const checkedFor = (id: string, status: string) => {
@@ -44,11 +44,14 @@ export function BriefTab({
 
   return (
     <>
-      <div className="banner-warn">
-        <Icon name="warn" size={18} /> Draft brief. Not a legal contract.
-        {workTypeLabel ? <span> ({workTypeLabel})</span> : null}
+      <div className="banner-warn" role="note">
+        <Icon name="warn" size={18} />
+        <div>
+          <strong>Draft brief. Not a legal contract.</strong>
+          {workTypeLabel ? <span> ({workTypeLabel})</span> : null}
+        </div>
       </div>
-      <div className="actions-row">
+      <div className="actions-row no-print" style={{ marginTop: 0 }}>
         <button type="button" className="btn-primary" onClick={onCopyBrief}>
           <Icon name="copy" size={16} /> Copy brief
         </button>
@@ -60,7 +63,7 @@ export function BriefTab({
         </button>
       </div>
       <section className="brief-card">
-        <span className="brief-icon">
+        <span className="brief-icon" aria-hidden="true">
           <Icon name="quote" size={18} />
         </span>
         <div className="brief-body">
@@ -77,26 +80,31 @@ export function BriefTab({
         </div>
       </section>
       <section className="brief-card">
-        <span className="brief-icon">
+        <span className="brief-icon" aria-hidden="true">
           <Icon name="clip" size={18} />
         </span>
         <div className="brief-body">
           <h3>Confirmed by client</h3>
-          {items.map((it) => {
-            const checked = checkedFor(it.id, it.status);
-            return (
-              <label className="check-row" key={it.id}>
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={(e) => onToggleBrief?.(it.id, e.target.checked)}
-                />{" "}
-                {it.label}
-                {!checked ? <span className="pill low">To be confirmed</span> : null}
-              </label>
-            );
-          })}
-          <p className="fine-print">Ticking a box is your note, not client approval.</p>
+          {items.length ? (
+            items.map((it) => {
+              const checked = checkedFor(it.id, it.status);
+              return (
+                <label className="check-row" key={it.id}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    aria-label={`${it.label} — confirmed`}
+                    onChange={(e) => onToggleBrief?.(it.id, e.target.checked)}
+                  />{" "}
+                  {it.label}
+                  {!checked ? <span className="pill low">To be confirmed</span> : null}
+                </label>
+              );
+            })
+          ) : (
+            <p className="empty-state">No requirements yet.</p>
+          )}
+          <p className="input-hint">Ticking a box is your note, not client approval.</p>
         </div>
       </section>
       <section className="brief-card">
@@ -105,6 +113,7 @@ export function BriefTab({
           <textarea
             className="notes-input"
             placeholder="Add your own notes. These are not client approval."
+            aria-label="Your notes (not client approval)"
             value={notes ?? ""}
             onChange={(e) => onNotesChange?.(e.target.value)}
           />
