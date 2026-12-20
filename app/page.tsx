@@ -1,5 +1,6 @@
 import ElucidApp from "@/components/ElucidApp";
 import { ClientConfirm, type ClientData } from "@/components/views/ClientConfirm";
+import PaperAurora from "@/components/ui/PaperAurora";
 
 export default async function Page({
   searchParams,
@@ -32,5 +33,10 @@ export default async function Page({
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="app-layer">{children}</div>;
+  return (
+    <>
+      <PaperAurora />
+      <div className="app-layer">{children}</div>
+    </>
+  );
 }
