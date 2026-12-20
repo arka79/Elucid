@@ -147,6 +147,16 @@ body {
 
 .app-layer { position: relative; z-index: 1; }
 
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 h1, h2, h3, h4, h5 {
   margin: 0;
   color: var(--ink);
@@ -1795,6 +1805,8 @@ textarea.q-input { min-height: 60px; resize: vertical; }
     color: #000;
     font-size: 12pt;
   }
+
+  .ambient-bg { display: none !important; }
 
   .topbar,
   .tabs,
