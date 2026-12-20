@@ -1,6 +1,5 @@
 import ElucidApp from "@/components/ElucidApp";
 import { ClientConfirm, type ClientData } from "@/components/views/ClientConfirm";
-import AmbientBackground from "@/components/ui/AmbientBackground";
 
 export default async function Page({
   searchParams,
@@ -33,10 +32,5 @@ export default async function Page({
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <AmbientBackground />
-      <div className="app-layer">{children}</div>
-    </>
-  );
+  return <div className="app-layer">{children}</div>;
 }
