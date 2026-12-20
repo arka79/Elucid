@@ -236,7 +236,8 @@ export function Workspace(props: WorkspaceProps) {
             {primary}
           </div>
           <div
-            className="main-col"
+            key={activeTab}
+            className="main-col tab-panel"
             role="tabpanel"
             id={`panel-${activeTab}`}
             aria-labelledby={`tab-${activeTab}`}
