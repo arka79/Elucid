@@ -51,9 +51,10 @@ export function TopBar({
   onHome?: () => void;
   client?: boolean;
 }) {
+  const solo = !client && step === 0;
   return (
-    <header className="topbar">
-      {onHome ? (
+    <header className={"topbar" + (solo ? " topbar-solo" : "")}>
+      {onHome && !solo ? (
         <button type="button" className="brand brand-btn" onClick={onHome} aria-label="Elucid — back to start">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={121} height={34} />

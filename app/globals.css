@@ -238,6 +238,19 @@ img.brand { height: 28px; width: auto; display: block; }
   color: var(--ink);
 }
 
+.topbar.topbar-solo {
+  position: static;
+  justify-content: center;
+  width: auto;
+  margin: 28px auto 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.topbar-solo .brand img { height: 34px; }
+.topbar-solo .brand { cursor: default; }
+
 .topbar-note {
   display: inline-flex;
   align-items: center;
