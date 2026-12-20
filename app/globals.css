@@ -2070,3 +2070,24 @@ textarea.q-input { min-height: 60px; resize: vertical; }
   .check-row input[type="checkbox"]:active,
   .step-dot.done:hover, .btn-primary:hover svg:last-child { transform: none !important; }
 }
+
+/* ---------- 24. Custom cursor ---------- */
+/* Pastel arrow (32×32, hotspot at the tip); falls back to the OS cursor. */
+*,
+*::before,
+*::after {
+  cursor: url("/cursor.png") 2 3, auto !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+textarea,
+[contenteditable="true"] {
+  cursor: text !important;
+}
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"],
+.step-dot:disabled {
+  cursor: not-allowed !important;
+}
