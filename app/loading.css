@@ -1,0 +1,218 @@
+/* ============================================================
+   Elucid — boot / loading overlay
+   Scoped under .intro (plus .intro-leaving for the exit).
+   Tokens come from app/globals.css. Timings mirror the constants
+   in components/views/LoadingScreen.tsx (hold 1900ms, leave 380ms).
+   ============================================================ */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100; /* above .topbar (40) and .toast (60) */
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(19, 37, 74, .016) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(19, 37, 74, .011) 0 1px, transparent 1px 4px);
+  background-repeat: repeat;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  cursor: default;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 380ms var(--ease), transform 380ms var(--ease);
+}
+
+.intro-leaving {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+/* ---------- Column ---------- */
+.intro-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  text-align: center;
+}
+
+.intro-logo {
+  display: block;
+  width: 178px;
+  max-width: 100%;
+  height: auto;
+  opacity: 0;
+  animation: intro-rise 500ms var(--ease) both;
+}
+
+/* Amber marker stroke, swept left to right. */
+.intro-bar {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: 12px;
+  margin-top: 16px;
+  border-radius: 3px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: intro-sweep 700ms var(--ease) 250ms both;
+}
+
+.intro-tagline {
+  margin: 24px 0 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  text-wrap: balance;
+  opacity: 0;
+  animation: intro-fade 420ms var(--ease) 560ms both;
+}
+
+/* ---------- Status legend (mirrors .legend-dot semantics) ---------- */
+.intro-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  margin: 16px 0 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.intro-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  animation: intro-fade 360ms var(--ease) both;
+}
+
+.intro-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: intro-dot-in 300ms var(--ease) both;
+}
+.intro-dot-confirmed { background: var(--ink); }
+.intro-dot-unclear { background: #B9AE99; }
+.intro-dot-missing { background: transparent; border: 1.5px dashed #B9AE99; }
+
+.intro-sep {
+  color: var(--line-strong);
+  opacity: 0;
+  animation: intro-fade 360ms var(--ease) both;
+}
+
+/* Children of .intro-legend: 1 status, 2 sep, 3 status, 4 sep, 5 status. */
+.intro-legend > :nth-child(1) { animation-delay: 820ms; }
+.intro-legend > :nth-child(2) { animation-delay: 880ms; }
+.intro-legend > :nth-child(3) { animation-delay: 960ms; }
+.intro-legend > :nth-child(4) { animation-delay: 1020ms; }
+.intro-legend > :nth-child(5) { animation-delay: 1100ms; }
+
+.intro-legend > :nth-child(1) .intro-dot { animation-delay: 800ms; }
+.intro-legend > :nth-child(3) .intro-dot { animation-delay: 940ms; }
+.intro-legend > :nth-child(5) .intro-dot { animation-delay: 1080ms; }
+
+/* ---------- Progress hairline ---------- */
+.intro-progress {
+  position: relative;
+  width: min(320px, 70vw);
+  height: 3px;
+  margin-top: 40px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  overflow: hidden;
+}
+
+.intro-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  animation: intro-progress 1900ms var(--ease) both;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes intro-sweep {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes intro-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes intro-dot-in {
+  from { opacity: 0; transform: scale(.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes intro-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .intro { padding: 20px; }
+  .intro-tagline { margin-top: 20px; font-size: 23px; }
+  .intro-progress { margin-top: 32px; }
+}
+
+@media (max-width: 380px) {
+  .intro { padding: 16px; }
+  .intro-logo { width: 152px; }
+  .intro-bar { height: 10px; margin-top: 12px; }
+  .intro-tagline { font-size: 21px; }
+  .intro-legend { gap: 4px 8px; font-size: 12.5px; }
+  .intro-status { gap: 6px; }
+}
+
+/* ---------- Reduced motion: static final state ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .intro-leaving {
+    transform: none;
+    transition: opacity var(--t) var(--ease);
+  }
+  .intro-leaving { transition: none; opacity: 0; }
+  .intro-logo,
+  .intro-bar,
+  .intro-tagline,
+  .intro-status,
+  .intro-dot,
+  .intro-sep,
+  .intro-progress-fill {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .intro-bar { transform: scaleX(1); }
+  .intro-progress-fill { width: 100%; }
+}

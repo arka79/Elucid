@@ -9,6 +9,7 @@ import { CoverScreen } from "@/components/views/CoverScreen";
 import { StepWorkType } from "@/components/views/StepWorkType";
 import { StepMessage } from "@/components/views/StepMessage";
 import { Workspace, type WorkspaceTab } from "@/components/views/Workspace";
+import { LoadingScreen } from "@/components/views/LoadingScreen";
 
 function lsGet<T>(k: string): T | null {
   try {
@@ -60,6 +61,7 @@ interface Session {
 
 export default function ElucidApp() {
   const [step, setStep] = useState(0);
+  const [booting, setBooting] = useState(true);
   const [workType, setWorkType] = useState<WorkType>("video");
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<AnalyseResult | null>(null);
@@ -122,8 +124,13 @@ export default function ElucidApp() {
     setNotes(saved.notes || "");
     setBriefOverrides(saved.briefOverrides || {});
     setScopeAdded(Array.isArray(saved.scopeAdded) ? saved.scopeAdded : []);
-    if (saved.result && saved.message) setStep(3);
-    else if (saved.message) setStep(2);
+    if (saved.result && saved.message) {
+      setStep(3);
+      setBooting(false);
+    } else if (saved.message) {
+      setStep(2);
+      setBooting(false);
+    }
   }, []);
 
   const qText = useCallback(
@@ -233,6 +240,8 @@ export default function ElucidApp() {
   const handleNavigate = (n: number) => {
     if (n < step) setStep(n);
   };
+
+  if (booting) return <LoadingScreen onDone={() => setBooting(false)} />;
 
   return (
     <>

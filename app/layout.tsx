@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import "./cover.css";
+import "./loading.css";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
