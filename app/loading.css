@@ -2,7 +2,7 @@
    Elucid — boot / loading overlay
    Scoped under .intro (plus .intro-leaving for the exit).
    Tokens come from app/globals.css. Timings mirror the constants
-   in components/views/LoadingScreen.tsx (hold 1900ms, leave 380ms).
+   in components/views/LoadingScreen.tsx (count 1700ms, pause 150ms, leave 480ms).
    ============================================================ */
 
 .intro {
@@ -23,7 +23,7 @@
   cursor: default;
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 380ms var(--ease), transform 380ms var(--ease);
+  transition: opacity 480ms var(--ease), transform 480ms var(--ease);
 }
 
 .intro-leaving {
@@ -132,24 +132,26 @@
 .intro-legend > :nth-child(3) .intro-dot { animation-delay: 940ms; }
 .intro-legend > :nth-child(5) .intro-dot { animation-delay: 1080ms; }
 
-/* ---------- Progress hairline ---------- */
-.intro-progress {
-  position: relative;
-  width: min(320px, 70vw);
-  height: 3px;
-  margin-top: 40px;
-  border-radius: var(--r-pill);
-  background: var(--track);
-  overflow: hidden;
+/* ---------- Percent counter ---------- */
+.intro-percent {
+  margin-top: 28px;
+  min-width: 3.4ch;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 46px);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
-.intro-progress-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 0%;
-  border-radius: var(--r-pill);
-  background: var(--ink);
-  animation: intro-progress 1900ms var(--ease) both;
+.intro-percent-unit {
+  font-family: var(--font-sans);
+  font-size: .5em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+  margin-left: 2px;
 }
 
 /* ---------- Keyframes ---------- */
@@ -173,16 +175,11 @@
   to { opacity: 1; transform: scale(1); }
 }
 
-@keyframes intro-progress {
-  from { width: 0%; }
-  to { width: 100%; }
-}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
   .intro { padding: 20px; }
   .intro-tagline { margin-top: 20px; font-size: 23px; }
-  .intro-progress { margin-top: 32px; }
+  .intro-percent { margin-top: 24px; }
 }
 
 @media (max-width: 380px) {
@@ -199,20 +196,18 @@
   .intro,
   .intro-leaving {
     transform: none;
-    transition: opacity var(--t) var(--ease);
+    transition: none;
   }
-  .intro-leaving { transition: none; opacity: 0; }
+  .intro-leaving { opacity: 0; }
   .intro-logo,
   .intro-bar,
   .intro-tagline,
   .intro-status,
   .intro-dot,
-  .intro-sep,
-  .intro-progress-fill {
+  .intro-sep {
     animation: none;
     opacity: 1;
     transform: none;
   }
   .intro-bar { transform: scaleX(1); }
-  .intro-progress-fill { width: 100%; }
 }

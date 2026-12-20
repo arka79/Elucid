@@ -62,6 +62,7 @@ interface Session {
 export default function ElucidApp() {
   const [step, setStep] = useState(0);
   const [booting, setBooting] = useState(true);
+  const [revealing, setRevealing] = useState(false);
   const [workType, setWorkType] = useState<WorkType>("video");
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<AnalyseResult | null>(null);
@@ -241,11 +242,13 @@ export default function ElucidApp() {
     if (n < step) setStep(n);
   };
 
-  if (booting) return <LoadingScreen onDone={() => setBooting(false)} />;
+  const showApp = !booting || revealing;
 
   return (
     <>
-      <TopBar step={step} onNavigate={handleNavigate} onHome={() => setStep(0)} />
+      {showApp && (
+        <>
+          <TopBar step={step} onNavigate={handleNavigate} onHome={() => setStep(0)} />
       <main className="wrap">
         {step === 0 && <CoverScreen onStart={() => setStep(1)} />}
         {step === 1 && (
@@ -329,9 +332,14 @@ export default function ElucidApp() {
           />
         )}
       </main>
-      <div className={"toast" + (toastMsg ? " show" : "")} role="status" aria-live="polite">
-        {toastMsg}
-      </div>
+          <div className={"toast" + (toastMsg ? " show" : "")} role="status" aria-live="polite">
+            {toastMsg}
+          </div>
+        </>
+      )}
+      {booting && (
+        <LoadingScreen onReveal={() => setRevealing(true)} onDone={() => setBooting(false)} />
+      )}
     </>
   );
 }
