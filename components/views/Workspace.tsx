@@ -134,15 +134,11 @@ export function Workspace(props: WorkspaceProps) {
   };
 
   const primary =
-    activeTab === "brief" ? (
-      <button type="button" className="btn-primary" onClick={onCopyBrief}>
-        <Icon name="copy" size={16} /> Copy brief <Icon name="arrow" size={16} />
-      </button>
-    ) : activeTab !== "scope" ? (
+    activeTab === "brief" || activeTab === "scope" ? null : (
       <button type="button" className="btn-primary" onClick={() => onTabChange("brief")}>
         Create brief <Icon name="arrow" size={16} />
       </button>
-    ) : null;
+    );
 
   const addedQuotes = scopeAdded.map((a) => a.label);
 

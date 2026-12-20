@@ -38,7 +38,7 @@ export function FindingsTab({
                 ) : g.status === "unclear" ? (
                   <Icon name="question" size={14} />
                 ) : (
-                  "○"
+                  <Icon name="ring" size={14} />
                 )}
               </span>
               <span>{g.label}</span>

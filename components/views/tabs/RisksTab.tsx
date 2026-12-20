@@ -14,7 +14,7 @@ export function RisksTab({
   return (
     <>
       <h3 className="group-title">
-        <span className="group-count">{result.risks.length}</span> open decisions, ranked by risk.
+        <span className="group-count">{result.risks.length}</span> open decisions, ranked by risk
       </h3>
       {(result.conflicts || []).map((c, i) => (
         <div className="banner-warn" role="note" key={i}>

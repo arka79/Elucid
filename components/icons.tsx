@@ -1,7 +1,7 @@
 export type IconName =
   | "clapper" | "pen" | "code" | "dots" | "check" | "question" | "pencil"
   | "copy" | "download" | "arrow" | "chevron" | "pin" | "shield" | "info" | "warn"
-  | "calendar" | "quote" | "clip";
+  | "calendar" | "quote" | "clip" | "ring";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   clapper: <path d="M3 9h18v11H3zM3 9l2-5h16l-2 5M7 4l3 5M12 4l3 5M17 4l2 5" />,
@@ -40,6 +40,7 @@ const PATHS: Record<IconName, React.ReactNode> = {
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
   quote: <path d="M5 7h6v6H7c0 3 1 4 3 5M14 7h6v6h-4c0 3 1 4 3 5" fill="currentColor" stroke="none" />,
   clip: <><rect x="6" y="4" width="12" height="17" rx="2" /><path d="M9 4a3 3 0 016 0M9 11h6M9 15h4" /></>,
+  ring: <circle cx="12" cy="12" r="7" />,
 };
 
 export function Icon({

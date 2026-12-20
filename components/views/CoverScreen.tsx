@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 
-/* Loop length for the example animation. Timers live in one effect below. */
-const CYCLE_MS = 7000;
+/* Stagger timings for the one-shot example animation. Timers live in one effect below. */
 const STEP_DELAYS = [300, 1300, 2300, 3200] as const;
 
 type FindingStatus = "confirmed" | "unclear" | "missing";
@@ -76,7 +75,6 @@ export function CoverScreen({ onStart }: { onStart: () => void }) {
       STEP_DELAYS.forEach((at, i) => {
         timers.push(setTimeout(() => setPhase(i + 1), at));
       });
-      timers.push(setTimeout(run, CYCLE_MS));
     };
 
     run();
@@ -105,7 +103,7 @@ export function CoverScreen({ onStart }: { onStart: () => void }) {
         </defs>
         <text className="cover-ribbon-sans">
           <textPath href="#cover-ribbon-left" startOffset="2%">
-            CONFIRMED · UNCLEAR · MISSING ·
+            Confirmed · Unclear · Missing ·
           </textPath>
         </text>
         <text className="cover-ribbon-serif">
@@ -130,15 +128,15 @@ export function CoverScreen({ onStart }: { onStart: () => void }) {
 
         <div className="cover-cta-row">
           <button type="button" className="btn-primary btn-lg cover-cta" onClick={onStart}>
-            Start a brief <Icon name="arrow" size={18} />
+            Start a brief <Icon name="arrow" size={16} />
           </button>
           <a className="btn-link cover-see" href="#cover-demo">
-            See how it works
+            See a worked example
           </a>
         </div>
 
         <p className="cover-trust">
-          <Icon name="shield" size={15} />
+          <Icon name="shield" size={14} />
           Nothing is shared with a client until you confirm it.
         </p>
       </div>
@@ -152,7 +150,7 @@ export function CoverScreen({ onStart }: { onStart: () => void }) {
           <header className="cover-card-head">
             <span className="cover-card-label">Client message</span>
             <span className="cover-sample">
-              <Icon name="info" size={12} /> Example · sample message
+              <Icon name="info" size={14} /> Example · sample message
             </span>
           </header>
 
@@ -167,7 +165,7 @@ export function CoverScreen({ onStart }: { onStart: () => void }) {
             <span className="cover-anno">
               <span className={"cover-confirm" + on(3)}>video for our new product</span>
               <span className={"cover-chip cover-chip-confirmed" + on(3)}>
-                <Icon name="check" size={12} /> Confirmed · Deliverable — video
+                <Icon name="check" size={14} /> Confirmed · Deliverable — video
               </span>
             </span>
             ,{" "}

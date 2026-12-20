@@ -16,19 +16,13 @@
   cursor: pointer;
 }
 
-/* Flat cream ground + two soft decorative shapes. No filters, no grain. */
+/* Calm cream paper ground. No filters, no grain. */
 .intro {
   display: grid;
   place-items: center;
   padding: 24px;
   background-color: #FFFCE9;
-  background-image:
-    radial-gradient(circle at 12% 16%, #E3E8C8 0 18vmax, transparent 18vmax),
-    radial-gradient(circle at 89% 14%, #E7CCFF 0 14vmax, transparent 14vmax),
-    radial-gradient(circle at 80% 86%, #FFF0BF 0 19vmax, transparent 19vmax),
-    radial-gradient(circle at 18% 88%, #FFE1D2 0 14vmax, transparent 14vmax),
-    radial-gradient(circle at 50% 50%, #D5F2E4 0 15vmax, transparent 15vmax);
-  background-repeat: no-repeat;
+  background-image: linear-gradient(180deg, #FFFBEA, #F7F2D9);
 }
 
 /* ---------- Paper-lift exit ---------- */
@@ -88,23 +82,11 @@
   height: 14px;
   margin-top: 18px;
   border-radius: 4px 999px 999px 4px;
-  background: linear-gradient(90deg, #E7CCFF 0%, #F2E4FF 45%, #FFF6C2 78%, #FFE066 100%);
+  background: linear-gradient(90deg, #E7CCFF, #DAB5FF);
   overflow: hidden;
   transform: scaleX(0);
   transform-origin: 0 50%;
   animation: intro-sweep 700ms cubic-bezier(.16, 1, .3, 1) 250ms both;
-}
-
-/* One-shot light sheen across the marker after it finishes drawing. */
-.intro-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .7), transparent);
-  transform: translateX(-140%) skewX(-18deg);
-  animation: intro-sheen 640ms cubic-bezier(.16, 1, .3, 1) 950ms both;
-  pointer-events: none;
 }
 
 .intro-tagline {
@@ -248,11 +230,6 @@
   to { opacity: 1; transform: scale(1); }
 }
 
-@keyframes intro-sheen {
-  from { transform: translateX(-140%) skewX(-18deg); opacity: 1; }
-  to { transform: translateX(220%) skewX(-18deg); opacity: 0; }
-}
-
 @keyframes intro-pill-in {
   from { opacity: 0; transform: scale(.82); }
   to { opacity: 1; transform: scale(1); }
@@ -301,7 +278,6 @@
   }
   .intro-bar { transform: scaleX(1); }
   .intro-percent-unit { transform: none; }
-  .intro-bar::after { animation: none; opacity: 0; }
   /* JS skips intro-break under reduced motion; neutralize the break pieces anyway. */
   .intro-break {
     animation: none;

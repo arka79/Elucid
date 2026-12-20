@@ -125,8 +125,8 @@ void main() {
 
   // Soft luminous halo that follows the pointer (eased by active).
   float halo = uPointer.z * exp(-(dist * dist) / 0.032);
-  col = mix(col, vec3(1.0, 0.962, 0.90), halo * 0.50);
-  col += halo * vec3(0.05, 0.015, 0.045) * 0.6;
+  col = mix(col, vec3(1.0, 0.962, 0.90), halo * 0.40);
+  col += halo * vec3(0.05, 0.015, 0.045) * 0.35;
 
   // Ripple ring + trailing wash: subtle luminous pastel.
   col = mix(col, vec3(1.0, 0.945, 0.90), ring * 0.55);

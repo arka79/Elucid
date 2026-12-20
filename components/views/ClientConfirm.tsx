@@ -156,7 +156,7 @@ export function ClientConfirm({ data }: { data: ClientData | null }) {
             </div>
 
             {done ? (
-              <div className="banner-warn" role="status">
+              <div className="banner-ok" role="status">
                 <Icon name="check" size={18} />
                 <div>
                   <strong>Thanks — your answers are saved.</strong>
@@ -165,9 +165,7 @@ export function ClientConfirm({ data }: { data: ClientData | null }) {
                       {q.label}: {answers["q" + i] || "—"}
                     </p>
                   ))}
-                  <p className="input-hint">
-                    (demo — stored on this device; shown to freelancer as client-confirmed)
-                  </p>
+                  <p className="input-hint">Demo: saved on this device only.</p>
                   <button type="button" className="btn-link" onClick={() => setDone(false)}>
                     Edit answers
                   </button>

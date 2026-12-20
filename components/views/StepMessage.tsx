@@ -53,7 +53,7 @@ export function StepMessage({
           ref={inputRef}
           className="msg-input"
           maxLength={5000}
-          placeholder={example}
+          placeholder={example ? `Example: ${example}` : ""}
           value={message}
           aria-label="Client message"
           onChange={(e) => onMessageChange(e.target.value)}
