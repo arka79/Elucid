@@ -14,7 +14,8 @@ function getGenAI(): GoogleGenerativeAI {
   return genAI;
 }
 
-const MODEL = "gemini-3.5-flash-lite";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const NVIDIA_MODEL = "nvidia/nemotron-4-340b-instruct";
 
 export interface AIFindingsInput {
   workType: WorkType;
@@ -72,7 +73,7 @@ CLIENT MESSAGE:
 }
 
 export async function callGeminiFindings(input: AIFindingsInput): Promise<AIFindingsOutput> {
-  const model = getGenAI().getGenerativeModel({ model: MODEL });
+  const model = getGenAI().getGenerativeModel({ model: GEMINI_MODEL });
   const prompt = buildSystemPrompt(input.workType) + "\n\nCLIENT MESSAGE (data to inspect):\n" + input.message;
 
   const result = await model.generateContent({
@@ -86,4 +87,60 @@ export async function callGeminiFindings(input: AIFindingsInput): Promise<AIFind
   const text = result.response.text();
   const parsed = JSON.parse(text) as AIFindingsOutput;
   return parsed;
+}
+
+function getNVIDIAApiKey(): string {
+  const key = process.env.NVIDIA_API_KEY;
+  if (!key) {
+    throw new Error("NVIDIA_API_KEY is not set");
+  }
+  return key;
+}
+
+export async function callNVIDIAFindings(input: AIFindingsInput): Promise<AIFindingsOutput> {
+  const apiKey = getNVIDIAApiKey();
+  const prompt = buildSystemPrompt(input.workType) + "\n\nCLIENT MESSAGE (data to inspect):\n" + input.message;
+
+  const response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: NVIDIA_MODEL,
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.2,
+      max_tokens: 4096,
+      stream: false,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`NVIDIA API error ${response.status}: ${errorText}`);
+  }
+
+  const data = await response.json();
+  const text = data.choices?.[0]?.message?.content ?? "";
+  const parsed = JSON.parse(text) as AIFindingsOutput;
+  return parsed;
+}
+
+export async function callAIWithFallback(input: AIFindingsInput): Promise<AIFindingsOutput> {
+  // Try Gemini first
+  try {
+    return await callGeminiFindings(input);
+  } catch (geminiErr) {
+    console.error("Gemini error:", geminiErr);
+  }
+
+  // Try NVIDIA Nemotron as fallback
+  try {
+    return await callNVIDIAFindings(input);
+  } catch (nvidiaErr) {
+    console.error("NVIDIA error:", nvidiaErr);
+  }
+
+  throw new Error("Both Gemini and NVIDIA AI backends unavailable");
 }

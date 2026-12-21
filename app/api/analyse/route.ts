@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { analyse } from "@/lib/engine";
-import { callGeminiFindings } from "@/lib/ai";
+import { callAIWithFallback } from "@/lib/ai";
 import { RULEBOOKS } from "@/lib/rulebooks";
 import { AnalyseRequestSchema, FindingSchema, type AnalyseRequest, type WorkType } from "@/lib/validate";
 import type { AnalyseResult, Finding } from "@/lib/types";
@@ -123,10 +123,10 @@ export async function POST(req: Request) {
     // Deterministic engine is the reliable baseline.
     const deterministic = analyse(workType, message);
 
-    let geminiUsable = false;
+    let aiUsable = false;
 
     try {
-      const ai = await callGeminiFindings({ workType, message });
+      const ai = await callAIWithFallback({ workType, message });
 
       // Only merge Gemini findings when there are rulebook decisions to match against.
       if (RULEBOOKS[workType].decisions.length > 0) {
@@ -137,7 +137,7 @@ export async function POST(req: Request) {
           const v = validateGeminiFinding(workType, message, f, i + 1);
           if (v && v.decisionId) {
             byId.set(v.decisionId, v);
-            geminiUsable = true;
+            aiUsable = true;
           }
         });
 
@@ -167,10 +167,10 @@ export async function POST(req: Request) {
       ai.conflicts.forEach((c) => {
         deterministic.conflicts.push({ title: c.title, detail: c.detail + " (model suggestion — verify)" });
       });
-      geminiUsable = true;
+      aiUsable = true;
     } catch (err) {
-      // Gemini unavailable — deterministic results stand.
-      deterministic.conflicts.push({ title: "Gemini error", detail: String((err as Error)?.message) });
+      // AI backends unavailable — deterministic results stand.
+      deterministic.conflicts.push({ title: "AI model error", detail: String((err as Error)?.message) });
     }
 
     const resolved = deterministic.findings.filter((f) => f.status === "confirmed").length;
@@ -185,8 +185,8 @@ export async function POST(req: Request) {
       return d ? d.question : `Can you clarify '${f.requirement}'?`;
     };
 
-    if (!geminiUsable) {
-      deterministic.conflicts.push({ title: "Model output limited", detail: "Gemini findings were not usable; deterministic engine provided results. Review all quotes." });
+    if (!aiUsable) {
+      deterministic.conflicts.push({ title: "Model output limited", detail: "AI findings were not usable; deterministic engine provided results. Review all quotes." });
     }
 
     const result: AnalyseResult = {
