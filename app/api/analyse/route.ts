@@ -124,9 +124,11 @@ export async function POST(req: Request) {
     const deterministic = analyse(workType, message);
 
     let aiUsable = false;
+    const aiErrors: string[] = [];
 
     try {
-      const ai = await callAIWithFallback({ workType, message });
+      const { result: ai, errors } = await callAIWithFallback({ workType, message });
+      aiErrors.push(...errors);
 
       // Only merge Gemini findings when there are rulebook decisions to match against.
       if (RULEBOOKS[workType].decisions.length > 0) {
@@ -186,7 +188,8 @@ export async function POST(req: Request) {
     };
 
     if (!aiUsable) {
-      deterministic.conflicts.push({ title: "Model output limited", detail: "AI findings were not usable; deterministic engine provided results. Review all quotes." });
+      const errDetail = aiErrors.length ? aiErrors.join("; ") : "Both AI backends unavailable";
+      deterministic.conflicts.push({ title: "AI model error", detail: errDetail });
     }
 
     const result: AnalyseResult = {
@@ -198,7 +201,7 @@ export async function POST(req: Request) {
     };
 
     return NextResponse.json({ ...result, workType }, { status: 200 });
-  } catch {
-    return NextResponse.json({ error: "Analysis failed. Please retry." }, { status: 500 });
+  } catch (err) {
+    return NextResponse.json({ error: "Analysis failed.", detail: String((err as Error)?.message) }, { status: 500 });
   }
 }
