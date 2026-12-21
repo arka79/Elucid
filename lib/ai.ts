@@ -15,7 +15,7 @@ function getGenAI(): GoogleGenerativeAI {
 }
 
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
-const NVIDIA_MODEL = "nvidia/nemotron-4-340b-instruct";
+const NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
 
 export interface AIFindingsInput {
   workType: WorkType;
@@ -122,7 +122,7 @@ export async function callNVIDIAFindings(input: AIFindingsInput): Promise<AIFind
   }
 
   const data = await response.json();
-  const text = data.choices?.[0]?.message?.content ?? "";
+  const text = data.choices?.[0]?.message?.content ?? data.choices?.[0]?.message?.reasoning_content ?? "";
   const parsed = JSON.parse(text) as AIFindingsOutput;
   return parsed;
 }
