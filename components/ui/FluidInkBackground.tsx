@@ -360,14 +360,17 @@ export default function FluidInkBackground() {
     };
 
     // ---- WebGL setup / teardown ----
-    const releaseGL = (loseContext: boolean) => {
+    // Never force a context loss here: Strict Mode remounts reuse the same
+    // <canvas>, and an async loss from cleanup can kill the new mount's
+    // context. Deleting our objects is enough; a real loss is handled by the
+    // webglcontextlost/restored listeners.
+    const releaseGL = () => {
       if (!gpu) return;
       const { gl, program, buffer } = gpu;
       gpu = null;
       try {
         gl.deleteBuffer(buffer);
         gl.deleteProgram(program);
-        if (loseContext) gl.getExtension("WEBGL_lose_context")?.loseContext();
       } catch {
         // Context may already be gone.
       }
@@ -522,9 +525,7 @@ export default function FluidInkBackground() {
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       detachListeners();
-      releaseGL(true);
-      // The next mount reuses the same <canvas> element; drop the broken
-      // context so getContext() can create a fresh one.
+      releaseGL();
       root.classList.remove("fluid-ink--fallback");
     };
   }, []);

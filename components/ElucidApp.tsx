@@ -10,6 +10,9 @@ import { StepWorkType } from "@/components/views/StepWorkType";
 import { StepMessage } from "@/components/views/StepMessage";
 import { Workspace, type WorkspaceTab } from "@/components/views/Workspace";
 import { LoadingScreen } from "@/components/views/LoadingScreen";
+import { AnalysisLoader } from "@/components/views/AnalysisLoader";
+
+const MIN_ANALYSIS_MS = 1100;
 
 function prefersReducedMotion() {
   return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -79,6 +82,7 @@ export default function ElucidApp() {
   const [scopeResult, setScopeResult] = useState<ScopeResult | null>(null);
   const [scopeAdded, setScopeAdded] = useState<{ label: string }[]>([]);
   const [analysing, setAnalysing] = useState(false);
+  const [analysisLeaving, setAnalysisLeaving] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -197,32 +201,47 @@ export default function ElucidApp() {
   }, [result, scopeAdded, briefOverrides, notes, qText]);
 
   const handleAnalyse = async () => {
-    if (!message.trim()) return;
-    setStep(3);
+    if (!message.trim() || analysing) return;
+    // Stay on the message step with the full-screen loader until the complete
+    // result is ready, so the workspace never paints stale or partial findings.
     setAnalysing(true);
+    setAnalysisLeaving(false);
     setActiveTab("findings");
     setSelectedId(null);
+    const startedAt = performance.now();
 
     try {
-      const res = await fetch("/api/analyse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workType, message }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Analysis failed");
+      try {
+        const res = await fetch("/api/analyse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ workType, message }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Analysis failed");
+        }
+        setResult(data as AnalyseResult);
+        persist({ result: data as AnalyseResult });
+      } catch (err) {
+        // Fallback to deterministic engine if API is unavailable.
+        const r = analyse(workType, message);
+        setResult(r);
+        persist({ result: r });
+        toast(String((err as Error)?.message ?? "API unavailable — using local engine."));
       }
-      setResult(data as AnalyseResult);
-      persist({ result: data as AnalyseResult });
+
+      const elapsed = performance.now() - startedAt;
+      if (elapsed < MIN_ANALYSIS_MS) {
+        await new Promise((r) => setTimeout(r, MIN_ANALYSIS_MS - elapsed));
+      }
+
+      // Reveal the workspace behind the paper-lift exit.
+      setStep(3);
+      setAnalysisLeaving(true);
     } catch (err) {
-      // Fallback to deterministic engine if API is unavailable.
-      const r = analyse(workType, message);
-      setResult(r);
-      persist({ result: r });
-      toast(String((err as Error)?.message ?? "API unavailable — using local engine."));
-    } finally {
       setAnalysing(false);
+      toast(String((err as Error)?.message ?? "Analysis failed"));
     }
   };
 
@@ -392,6 +411,15 @@ export default function ElucidApp() {
       )}
       {booting && (
         <LoadingScreen onReveal={() => setRevealing(true)} onDone={() => setBooting(false)} />
+      )}
+      {analysing && (
+        <AnalysisLoader
+          leaving={analysisLeaving}
+          onExited={() => {
+            setAnalysing(false);
+            setAnalysisLeaving(false);
+          }}
+        />
       )}
     </>
   );
