@@ -12,3 +12,8 @@ node_modules/
 opencode.json
 skills-lock.json
 /assets/
+
+# environment variables (never commit real secrets)
+.env
+.env.local
+.env.production.local

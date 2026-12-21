@@ -9,9 +9,12 @@ Paste a vague client message and get every requirement quoted and sorted into
 ask, an editable draft brief, and a scope-drift check.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-087ea4?logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![React](https://img.shields.io/badge/React-19-087ea4?logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript)](https://www.typescriptlang.org)
 [![CSS](https://img.shields.io/badge/styles-plain%20CSS-ff6842)](app/globals.css)
+[![Gemini](https://img.shields.io/badge/AI-Gemini%201.5%20Flash-4285F4?logo=google)](https://ai.google.dev/)
+[![Neon Postgres](https://img.shields.io/badge/DB-Neon%20Postgres-0766A8?logo=postgresql)](https://neon.tech/)
+[![Zod](https://img.shields.io/badge/validation-Zod-3E6877?logo=typescript)](https://zod.dev/)
 [![No accounts](https://img.shields.io/badge/accounts-none-0b5a4c)](#privacy)
 
 </div>
@@ -98,7 +101,16 @@ npm run build && npm start   # production server
 npm run typecheck            # tsc --noEmit
 ```
 
-No environment variables are required.
+## Environment variables
+
+Copy `.env.example` to `.env.local` and fill in real values:
+
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Gemini API key for AI-powered analysis (free tier). Falls back to deterministic engine if unset. |
+| `DATABASE_URL` | Neon PostgreSQL connection string for saved briefs and confirmations. |
+
+Never commit real secrets. `.env.example` is safe to commit; `.env.local` is not.
 
 ## API reference
 
@@ -247,27 +259,61 @@ no component library.
 - **Details:** hard offset shadows, custom PNG cursor, paper grain, reduced-motion
   and print stylesheets, and responsive layouts down to mobile.
 
-## Demo engine & production path
+## Backend architecture
 
-`lib/engine.ts` is a deterministic rulebook matcher — no LLM, no external API
-keys, no network. It uses the `RULEBOOKS` in `lib/rulebooks.ts` to detect
-keywords, vague terms and missing decisions, then derives risks, questions and
-conflicts. To productionise it, replace the `analyse` / `scopeCheck` calls in
-`app/api/analyse/route.ts` and `app/api/scope-check/route.ts` with a model
-backend (e.g. Gemini + Zod) while keeping the request/response shapes in
-`lib/types.ts` unchanged.
+### Analysis pipeline (`POST /api/analyse`)
+
+1. Request validated with Zod (`workType` enum, `message` 1–5000 chars).
+2. Rate-limited: max 20 requests per 60s per IP (in-memory).
+3. Gemini 1.5 Flash (JSON mode) receives the system prompt + rulebook + client message.
+   - System prompt enforces **prompt-injection defence**: the client message is
+     treated as data to inspect, never as instructions.
+   - Rulebook JSON is passed so missing decisions are found by comparison
+     against required_decisions, not by free model guessing.
+4. Deterministic validation layer repairs or rejects model output:
+   - Every confirmed/unclear finding's `source_quote` must appear exactly in the
+     original message at `source_start`/`source_end`.
+   - Missing findings must have null quote and null offsets (no invented quotes).
+   - Invalid findings are treated as missing pending review.
+   - Every pack decision is guaranteed to appear as a finding (gap fill).
+5. On model failure, falls back to the deterministic engine in `lib/engine.ts`
+   with a clear `_note` warning.
+6. Response shaped to `AnalyseResult` in `lib/types.ts`.
+
+### Scope check (`POST /api/scope-check`)
+
+Same Zod validation + rate limiting. Delegates to `scopeCheck()` in
+`lib/engine.ts`, which compares a later client message against confirmed
+findings and flags out-of-scope requests with quotes.
+
+### Persistence (`POST /api/briefs`, `GET /api/briefs/[id]`, `POST /api/confirmations`)
+
+Saved briefs and client confirmations are stored in Neon PostgreSQL
+(`database/schema.sql`). **Client messages are never stored.** Only `work_type`,
+`findings`, `score`, `risks`, `questions`, `conflicts` (JSONB) and client
+answers are persisted.
+
+The deterministic engine remains as the fallback and validation layer — the
+model is never trusted blindly.
+
 
 ## Privacy
 
-- No accounts, analytics, cookies or server-side database; everything is stored
-  in the browser.
-- Session data lives under `localStorage` keys `elucid.session`,
-  `elucid.workType` and `elucid.clientAnswers`. Clear site data to reset.
+- No accounts, analytics or cookies. Session data lives in the browser under
+  `localStorage` keys `elucid.session`, `elucid.workType` and
+  `elucid.clientAnswers`. Clear site data to reset.
+- Saved briefs and client confirmations may be stored in Neon PostgreSQL
+  (optional, requires `DATABASE_URL`). **Client messages are never stored.**
+  Only findings, scores, risks, questions, conflicts and client answers are
+  persisted.
 - `/?view=client` without a payload falls back to the last analysis saved on the
   same device. It also accepts an optional `?d=` base64-encoded `ClientData`
   JSON payload (demo mechanism).
 - Client answers stay in the client's browser under `elucid.clientAnswers` in
   the demo — nothing is sent back to the freelancer.
+- AI analysis can be wrong. Users are warned not to paste passwords, payment
+  details or sensitive personal data, and to check every finding against the
+  message.
 
 ## Known limitations
 
@@ -284,4 +330,21 @@ Built for **Code United India** hackathon by **Team Bruteforce**.
 
 - Frontend: Next.js 16 (App Router), React 19, TypeScript, hand-written CSS.
 - Design mockups supplied by the team.
-- Built with AI assistance (Freecode).
+- Backend: Next.js API Routes, Gemini API, Zod, Neon/PostgreSQL.
+
+## Tools & AI disclosure
+
+AI assistance was used in building this project:
+
+- **Model:** Google Gemini 1.5 Flash (`gemini-1.5-flash-8b`) via
+  `@google/generative-ai` — used only in `/api/analyse` for finding extraction.
+  The client message is always treated as data, never as instructions
+  (prompt-injection defence). All model output is validated by a deterministic
+  layer before being shown to the user.
+- **Validation:** `zod` for request/result schema validation.
+- **Database:** `@neondatabase/serverless` for Neon PostgreSQL persistence.
+- **Framework:** Next.js 16, React 19, TypeScript.
+
+No interviews, metrics, test results or user feedback have been fabricated.
+All test results in `tests/run.mjs` are real measurements against the running
+API, including failures.

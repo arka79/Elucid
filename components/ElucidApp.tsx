@@ -196,18 +196,34 @@ export default function ElucidApp() {
     );
   }, [result, scopeAdded, briefOverrides, notes, qText]);
 
-  const handleAnalyse = () => {
+  const handleAnalyse = async () => {
     if (!message.trim()) return;
     setStep(3);
     setAnalysing(true);
     setActiveTab("findings");
     setSelectedId(null);
-    setTimeout(() => {
+
+    try {
+      const res = await fetch("/api/analyse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workType, message }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Analysis failed");
+      }
+      setResult(data as AnalyseResult);
+      persist({ result: data as AnalyseResult });
+    } catch (err) {
+      // Fallback to deterministic engine if API is unavailable.
       const r = analyse(workType, message);
       setResult(r);
-      setAnalysing(false);
       persist({ result: r });
-    }, 700);
+      toast(String((err as Error)?.message ?? "API unavailable — using local engine."));
+    } finally {
+      setAnalysing(false);
+    }
   };
 
   const handleSelectFinding = (id: string) => {
@@ -230,10 +246,25 @@ export default function ElucidApp() {
     });
   };
 
-  const handleScopeCheck = () => {
+  const handleScopeCheck = async () => {
     if (!scopeMessage.trim()) return;
     const confirmed: Finding[] = result ? result.findings.filter((f) => f.status === "confirmed") : [];
-    setScopeResult(scopeCheck(confirmed, scopeMessage));
+    try {
+      const res = await fetch("/api/scope-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmedFindings: confirmed, newMessage: scopeMessage }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Scope check failed");
+      }
+      setScopeResult(data as ScopeResult);
+    } catch (err) {
+      // Fallback to deterministic engine if API is unavailable.
+      setScopeResult(scopeCheck(confirmed, scopeMessage));
+      toast(String((err as Error)?.message ?? "API unavailable — using local engine."));
+    }
   };
 
   const handleCopyQuestion = async (quote: string) => {
