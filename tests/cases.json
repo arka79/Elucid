@@ -1,0 +1,142 @@
+[
+  {
+    "id": "v-01",
+    "workType": "video",
+    "message": "Hi! Need a cool, snappy video for our new product, ASAP. Make it feel premium. Thanks!",
+    "label": "vague-video",
+    "description": "All vague terms, no concrete decisions"
+  },
+  {
+    "id": "v-02",
+    "workType": "video",
+    "message": "We need a 30-second Instagram Reel in 9:16, 1080p, MP4 delivery. We'll send raw footage by Friday. Use royalty-free music. Two revision rounds. Organic social use only.",
+    "label": "well-specified-video",
+    "description": "Mostly concrete, few missing items"
+  },
+  {
+    "id": "v-03",
+    "workType": "video",
+    "message": "Need a product video for YouTube. 16:9. Deadline this weekend. We have the footage.",
+    "label": "partial-video",
+    "description": "Some confirmed, many missing"
+  },
+  {
+    "id": "v-04",
+    "workType": "video",
+    "message": "A short video, ready soon. Make it modern and cool. You shoot the footage.",
+    "label": "vague-short-video",
+    "description": "Vague length and deadline, style unclear"
+  },
+  {
+    "id": "v-05",
+    "workType": "video",
+    "message": "60-second TikTok ad, 9:16, 4K, MOV format. We'll provide footage Monday. Licensed music needed. Captions in English and Spanish. Unlimited revisions. Paid media usage.",
+    "label": "explicit-video",
+    "description": "Highly explicit with many confirmed items"
+  },
+  {
+    "id": "v-06",
+    "workType": "video",
+    "message": "Need a video ASAP but also premium quality. Deliver by tomorrow. Content arrives next month.",
+    "label": "contradictory-video",
+    "description": "Rush + premium contradiction + timeline clash"
+  },
+  {
+    "id": "g-01",
+    "workType": "graphic",
+    "message": "We need a premium logo and a few social posts for our cafe. Make it modern and minimal, ASAP. Thanks!",
+    "label": "vague-graphic",
+    "description": "All vague terms, no concrete decisions"
+  },
+  {
+    "id": "g-02",
+    "workType": "graphic",
+    "message": "Logo, poster, and business cards. Print-ready PDF and PNG. Print and web usage. 3 concepts. We have brand guidelines. Two revision rounds. Deadline Friday.",
+    "label": "well-specified-graphic",
+    "description": "Mostly concrete decisions"
+  },
+  {
+    "id": "g-03",
+    "workType": "graphic",
+    "message": "A clean logo for our website. Web only. We'll provide the content.",
+    "label": "partial-graphic",
+    "description": "Some confirmed, many missing"
+  },
+  {
+    "id": "g-04",
+    "workType": "graphic",
+    "message": "Few options for a banner. Bold colors. Quick turnaround.",
+    "label": "vague-graphic-2",
+    "description": "Vague concepts, vague deadline"
+  },
+  {
+    "id": "g-05",
+    "workType": "graphic",
+    "message": "Business card design, A4 size, 300 DPI, CMYK print-ready. Source files needed. We own the fonts. One revision round. Launch on March 15.",
+    "label": "explicit-graphic",
+    "description": "Highly explicit"
+  },
+  {
+    "id": "g-06",
+    "workType": "graphic",
+    "message": "Modern logo, ready soon. We have an existing logo to match.",
+    "label": "vague-graphic-3",
+    "description": "Vague style and deadline"
+  },
+  {
+    "id": "w-01",
+    "workType": "web",
+    "message": "Hi, we need a modern, fast website for our studio. Keep it clean and simple, ready soon. Thanks!",
+    "label": "vague-web",
+    "description": "All vague terms, no concrete decisions"
+  },
+  {
+    "id": "w-02",
+    "workType": "web",
+    "message": "5-page website: home, about, services, blog, contact. WordPress CMS. Contact form and booking. We handle hosting and domain. Content ready. Mobile-responsive. WCAG AA. Two revisions. Client owns the code.",
+    "label": "well-specified-web",
+    "description": "Mostly concrete decisions"
+  },
+  {
+    "id": "w-03",
+    "workType": "web",
+    "message": "E-commerce site with Stripe payments. Shopify. We'll provide copy. Launch next month.",
+    "label": "partial-web",
+    "description": "Some confirmed, many missing"
+  },
+  {
+    "id": "w-04",
+    "workType": "web",
+    "message": "Simple website, fast to build. Landing page only. No CMS.",
+    "label": "vague-web-2",
+    "description": "Vague 'simple' and 'fast'"
+  },
+  {
+    "id": "w-05",
+    "workType": "web",
+    "message": "One-pager, Webflow, contact form, Google Maps integration. Deadline this week. We write the copy.",
+    "label": "explicit-web",
+    "description": "Highly explicit"
+  },
+  {
+    "id": "w-06",
+    "workType": "web",
+    "message": "Fast website, ready ASAP. Content arrives after launch.",
+    "label": "contradictory-web",
+    "description": "Rush + content-after-launch clash"
+  },
+  {
+    "id": "o-01",
+    "workType": "other",
+    "message": "Can you help with this? We need it done soon, make it look professional. Thanks!",
+    "label": "vague-other",
+    "description": "Other/General classify-only"
+  },
+  {
+    "id": "o-02",
+    "workType": "other",
+    "message": "We need a voiceover recording for our explainer video. English language. Deliver by Friday.",
+    "label": "partial-other",
+    "description": "Other/General with some specifics"
+  }
+]
